@@ -119,8 +119,7 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
     <ul class="todo">
       <li>Raise e Utils são cópias quase idênticas: definir função ou remover uma.</li>
       <li>Comentários ASCII da Lower não batem com os bindings.</li>
-      <li>Base sem CTRL, GUI e ALT à esquerda: só existem na Lower.</li>
-    </ul>
+          </ul>
   </section>
 </div>
 
@@ -136,16 +135,17 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
   var raiseTh=["GUI",T,"SPC","RET",T,"ALT"];
   var L=[
    {name:"Default",n:0,ok:true,entry:"camada base",
-    desc:"Camada base: letras, ESC, TAB, ENTER e SHIFT. Os polegares têm setas e duas teclas de espaço. A tecla laranja abre a Lower enquanto estiver pressionada.",
+    desc:"Camada base com home-row mods: segurar A S D F ou J K L ; vira WIN, ALT, CTRL, SHIFT; tocar digita a letra. A barra / fica no canto. Laranja: Lower (segurar) e SPC·Conf (segurar abre a Conf, tocar dá espaço).",
     rows:[["ESC","Q","W","E","R","T","Y","U","I","O","P","BSPC"],
-          ["TAB","A","S","D","F","G","H","J","K","L",";","RET"],
-          ["SHFT","Z","X","C","V","B","N","M",",",".","LOWER","ALT"]],
-    th:["←","→","SPC","SPC","↓","↑"],entryKeys:["LOWER"]},
+          ["TAB","A·Win","S·Alt","D·Ctl","F·Sft","G","H","J·Sft","K·Ctl","L·Alt",";·Win","RET"],
+          ["SHFT","Z","X","C","V","B","N","M",",",".","LOWER","/"]],
+    th:["←","→","SPC","SPC·Conf","↓","↑"],entryKeys:["LOWER","SPC·Conf"],
+    modKeys:["A·Win","S·Alt","D·Ctl","F·Sft","J·Sft","K·Ctl","L·Alt",";·Win"]},
    {name:"Lower",n:1,ok:true,entry:"segurar a tecla LOWER (/ à direita)",
-    desc:"Números 1 a 0 na linha de cima e pontuação na direita. CTRL, ALT e GUI ficam nos polegares da esquerda.",
+    desc:"Números 1 a 0 e pontuação na direita. Caracteres especiais na esquerda: ' \" / ? : < > ; ! @. CTRL, ALT e GUI nos polegares da esquerda.",
     rows:[["TAB","1","2","3","4","5","6","7","8","9","0","BSPC"],
-          ["CTRL"].concat(tr5,mid),
-          ["SHFT"].concat(tr5,sh)],
+          ["CTRL","'","\"","/","?",":"].concat(mid),
+          ["SHFT","<",">",";","!","@"].concat(sh)],
     th:["CTRL","ALT","GUI","RET",T,"ALT"]},
    {name:"Raise",n:2,ok:false,entry:"sem tecla de acesso",
     desc:"Símbolos com shift (! @ # $ %) na linha de cima e pontuação na direita. Nenhuma tecla ativa esta camada hoje.",
@@ -533,7 +533,7 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
     desc:"5 camadas: Default, Lower, Raise, Utils e Conf. A Conf abre segurando o polegar direito interno (SPC·Conf). Raise e Utils seguem sem acesso.",
     layers:L.slice(0,5).map(function(l){return lay(l.name,l.rows,l.th,{entry:l.entryKeys,mods:l.modKeys})}),
     ganha:"Conf acessível, controle de saída USB/BLE e Bluetooth mais estável.",
-    perde:"Base sem CTRL, GUI e ALT à esquerda. Raise e Utils iguais e sem tecla de acesso.",
+    perde:"Home-row mods pedem ajuste de tempo. Raise e Utils iguais e sem tecla de acesso.",
     bind:[
      {h:"Acesso",c:["&mo Lower","&lt Conf SPACE"]},
      {h:"Conf: Bluetooth",c:["&bt BT_CLR","&bt BT_SEL 0","&bt BT_SEL 4"]},
@@ -553,7 +553,8 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
     c.appendChild(ul);panel.appendChild(c);
   }
   /* ===== Buracos 1 a 4: / ? , ' " , SHIFT direito, CTRL/ALT/GUI na base ===== */
-  var H0=L[0], H1=L[1];
+  var H0={rows:[["ESC","Q","W","E","R","T","Y","U","I","O","P","BSPC"],["TAB","A","S","D","F","G","H","J","K","L",";","RET"],["SHFT","Z","X","C","V","B","N","M",",",".","Lower","ALT"]],th:["←","→","SPC","SPC·Conf","↓","↑"]};
+  var H1={rows:[["TAB","1","2","3","4","5","6","7","8","9","0","BSPC"],["CTRL"].concat(tr5,mid),["SHFT"].concat(tr5,sh)],th:["CTRL","ALT","GUI","RET",T,"ALT"]};
   function hbase(r2,r3,th,entry,mods){
     return lay("Base",[H0.rows[0],r2,r3],th,{entry:["Lower","SPC·Conf"].concat(entry||[]),mods:mods||[]});
   }
@@ -564,7 +565,7 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
   R3[10]="Lower";R3[11]="ALT";
   function with3(arr,i,v){var a=arr.slice();a[i]=v;return a}
   var LOWR3=H1.rows[2];
-  var HOLES={n:"H",name:"Buracos 1 a 4",badge:"3 propostas",note:"Corrige: 1) / e ?  2) ' e \"  3) SHIFT direito  4) CTRL, ALT e GUI na base. Laranja = tecla que mudou. Toque nos botões para ver a Base e a Lower.",items:[
+  var HOLES={n:"H",name:"Buracos 1 a 4",badge:"3 propostas",note:"Proposta C aplicada no keymap (eae36af). Antes era: 1) / e ?  2) ' e \"  3) SHIFT direito  4) CTRL, ALT e GUI na base. Laranja = tecla que mudou. Toque nos botões para ver a Base e a Lower.",items:[
    {title:"A · Mínima (corrige 1, 2 e 3)",
     desc:"A base só troca ALT direito por SHIFT direito. A Lower ganha / ? ' e \" na linha de baixo.",
     layers:[hbase(R2,with3(R3,11,"RSHF"),H0.th,["RSHF"]),
