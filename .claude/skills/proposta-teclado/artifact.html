@@ -67,6 +67,24 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
 .arrow{color:var(--muted);font-size:.8rem;font-family:var(--mono)}
 .note{margin:12px 0 0;font-size:.88rem;color:var(--muted)}
 .todo{margin:0;padding-left:1.1rem;font-size:.9rem;display:flex;flex-direction:column;gap:6px}
+.sel{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sel .lab{font-size:.78rem;color:var(--muted);margin-right:2px}
+.sbtn{font:inherit;font-size:.78rem;border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:4px 10px;border-radius:6px;cursor:pointer}
+.sbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.gp{margin:0;font-size:.88rem;display:flex;flex-direction:column;gap:4px}
+.gp b{font-weight:600}
+.gp .g b{color:var(--bt-fg)}
+.gp .p b{color:var(--entry)}
+.opt details{border-top:1px solid var(--line);padding-top:8px}
+.opt summary{cursor:pointer;font-size:.85rem;color:var(--muted)}
+.opt summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.codes{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.codes h4{margin:0 0 4px;font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.codes .row{display:flex;flex-wrap:wrap;gap:6px}
+.codes code,.note code,.desc code{font-family:var(--mono);font-size:.76rem;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:2px 6px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.pnote{margin:0;font-size:.82rem;color:var(--muted);border-left:3px solid var(--line);padding-left:10px}
 </style>
 
 <div class="wrap">
@@ -85,10 +103,16 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
       <span class="arrow">soltar ──▶ volta ao Default</span>
     </div>
     <div class="flowrow" style="margin-top:10px">
-      <span class="node no">Raise</span><span class="node no">Utils</span><span class="node no">Conf</span>
+      <span class="node no">Raise</span><span class="node no">Utils</span>
       <span class="arrow">nenhuma tecla ativa estas camadas</span>
     </div>
-    <p class="note">Para usar a Conf (trocar de aparelho Bluetooth, limpar pareamento) falta uma tecla de acesso. Proposta: <code>&amp;lt Conf SPACE</code> no polegar direito interno.</p>
+    <div class="flowrow" style="margin-top:10px">
+      <span class="node ok">Default</span>
+      <span class="arrow">segurar SPACE direito (&amp;lt Conf SPACE) ──▶</span>
+      <span class="node ok">Conf</span>
+      <span class="arrow">soltar ──▶ volta ao Default · tocar = espaço</span>
+    </div>
+    <p class="note">Tarefa 3 resolvida com a opção B. Raise e Utils seguem sem acesso (ver pendências).</p>
   </section>
   <section class="flow">
     <h2>Pendências no keymap</h2>
@@ -129,12 +153,15 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
    {name:"Utils",n:3,ok:false,entry:"sem tecla de acesso",
     desc:"Cópia idêntica da Raise. Sem função própria e sem tecla de acesso.",
     rows:[raiseR1,raiseR2,raiseR3],th:raiseTh},
-   {name:"Conf",n:4,ok:false,entry:"sem tecla de acesso",
-    desc:"Controle Bluetooth: BTCLR apaga o pareamento do perfil ativo; BT1 a BT5 escolhem o aparelho. Setas na direita. Sem tecla de acesso, não dá para usar.",
+   {name:"Conf",n:4,ok:true,entry:"segurar o SPACE do polegar direito interno",
+    desc:"Controle Bluetooth: BTCLR apaga o pareamento do perfil ativo; BT1 a BT5 escolhem o aparelho. Setas na direita. Acesso: segurar o SPACE do polegar direito interno (&lt Conf SPACE).",
     rows:[raiseR1,
           ["BTCLR","BT1","BT2","BT3","BT4","BT5","←","↓","↑","→",T,T],
           raiseR3],th:raiseTh},
-   {name:"Tarefa 3",n:"?",ok:true,special:true}
+   {name:"Tarefa 3",n:"?",ok:true,special:true},
+   {name:"Geral",n:"G",ok:true,special:true,render:showGeral},
+   {name:"Performance",n:"P",ok:true,special:true,render:showPerf},
+   {name:"Workflow dev",n:"W",ok:true,special:true,render:showWork}
   ];
   var off=[14,14,4,0,4,8];
   function kcls(l,x,layer){
@@ -142,6 +169,7 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
     if(layer.entryKeys&&layer.entryKeys.indexOf(x)>-1)return"k e";
     if(/^BT/.test(x))return"k b";
     if(["CTRL","ALT","GUI","SHFT"].indexOf(x)>-1)return"k m";
+    if(layer&&layer.modKeys&&layer.modKeys.indexOf(x)>-1)return"k m";
     return"k";
   }
   function lbl(x){return x===T?"▽":(x==="LOWER"?"Lower":x)}
@@ -155,7 +183,7 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
       var gc=side==="l"?c:c+6;
       for(var r=0;r<3;r++){
         var x=layer.rows[r][gc],k=document.createElement("div");
-        k.className=kcls(layer,x,layer);k.textContent=lbl(x);col.appendChild(k);
+        k.className=kcls(layer,x,layer);k.textContent=lbl(x);if(lbl(x).length>4)k.style.fontSize=".62rem";col.appendChild(k);
         if(cb){k.style.cursor="pointer";k.tabIndex=0;(function(r2,g2,k2){var f=function(){cb("r",r2,g2)};k2.addEventListener("click",f);k2.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}})})(r,gc,k);}
       }
       g.appendChild(col);
@@ -163,7 +191,7 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
     h.appendChild(g);
     var t=document.createElement("div");t.className="thumbs";
     var th=side==="l"?layer.th.slice(0,3):layer.th.slice(3);
-    th.forEach(function(x,ti){var k=document.createElement("div");k.className=kcls(0,x,layer);k.textContent=lbl(x);t.appendChild(k);
+    th.forEach(function(x,ti){var k=document.createElement("div");k.className=kcls(0,x,layer);k.textContent=lbl(x);if(lbl(x).length>4)k.style.fontSize=".62rem";t.appendChild(k);
       if(cb){k.style.cursor="pointer";k.tabIndex=0;var gi=(side==="l"?0:3)+ti;var f=function(){cb("t",0,gi)};k.addEventListener("click",f);k.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}})}});
     h.appendChild(t);return h;
   }
@@ -185,7 +213,7 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
   function showTask3(){
     var base=L[0];
     var m=document.createElement("div");m.className="meta";
-    m.innerHTML='<h2>Tarefa 3 · acesso à camada Conf</h2><span class="badge no">Aguardando sua escolha</span>';
+    m.innerHTML='<h2>Tarefa 3 · acesso à camada Conf</h2><span class="badge ok">Escolhida: B</span>';
     panel.appendChild(m);
     var d=document.createElement("p");d.className="desc";
     d.textContent="Hoje nenhuma tecla abre a Conf. Em cada opção, a tecla laranja é a que muda. Ponto de partida: o 2º SPACE (polegar direito interno).";
@@ -193,7 +221,7 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
     function withTh(i,lab){var c=Object.assign({},base);c.th=base.th.slice();c.th[i]=lab;c.entryKeys=["LOWER",lab];return c}
     var A=card("A · &mo Conf","Segurar a tecla abre a Conf. O toque não digita nada. Você perde um dos dois espaços; o SPACE do polegar esquerdo continua.");
     A.appendChild(boardOf(withTh(3,"Conf")));
-    var B=card("B · &lt Conf SPACE","Tocar digita espaço, segurar abre a Conf. Mantém os dois espaços. Em digitação rápida, um toque longo pode abrir a Conf sem querer; dá para ajustar o tempo depois.","Recomendada");
+    var B=card("B · &lt Conf SPACE","Tocar digita espaço, segurar abre a Conf. Mantém os dois espaços. Em digitação rápida, um toque longo pode abrir a Conf sem querer; dá para ajustar o tempo depois.","Escolhida");
     B.appendChild(boardOf(withTh(3,"SPC·Conf")));
     var C=card("C · outra tecla","Toque em qualquer tecla do teclado abaixo para ela virar o acesso à Conf (&mo Conf).");
     var info=document.createElement("p");info.className="note";info.textContent="Nenhuma tecla escolhida.";
@@ -215,10 +243,253 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
     C.appendChild(holder);C.appendChild(info);
     [A,B,C].forEach(function(x){panel.appendChild(x)});
   }
+  /* ===== Abas de propostas: Geral, Performance, Workflow dev ===== */
+  function tr(n){var a=[];for(var i=0;i<n;i++)a.push(T);return a}
+  function acc(th){return th.filter(function(x){return /Lower|Raise|Num|Nav|Sym|Conf|Web|Term|Code/.test(x)})}
+  function lay(name,rows,th,o){o=o||{};return {name:name,rows:rows,th:th,entryKeys:o.entry||[],modKeys:o.mods||[]}}
+  function baseL(rows,th,mods){return lay("Base",rows,th,{entry:acc(th),mods:mods})}
+  var TH0=tr(6);
+  var Q1=["ESC","Q","W","E","R","T","Y","U","I","O","P","BSPC"];
+  var Q2=["TAB","A","S","D","F","G","H","J","K","L",";","'"];
+  var Q3=["SHFT","Z","X","C","V","B","N","M",",",".","/","SHFT"];
+  var LOWR=[["TAB","1","2","3","4","5","6","7","8","9","0","BSPC"],
+            ["CTRL","!","@","#","$","%","^","&","*","(",")","RET"],
+            ["SHFT","-","=","[","]","\\","`","'",";",",",".","/"]];
+  var NAVR=[["TAB",T,T,T,T,T,"HOME","PGDN","PGUP","END","DEL","BSPC"],
+            ["CTRL",T,T,T,T,T,"←","↓","↑","→",T,T],
+            ["SHFT",T,T,T,T,T,"C←","C→",T,T,T,T]];
+  var BTR=[[T,"BTCLR","BT1","BT2","BT3","BT4","HOME","PGDN","PGUP","END","DEL",T],
+           ["CTRL","BT5",T,T,T,T,"←","↓","↑","→",T,T],
+           ["SHFT",T,T,T,T,T,"C←","C→",T,T,T,T]];
+  var TRI="conditional_layers { compatible = \"zmk,conditional-layers\"; tri_layer { if-layers = <1 2>; then-layer = <4>; }; };";
+  var CT="Nas camadas ^ ou C = CTRL. C← e C→ = CTRL+seta (pula palavra).";
+
+  /* ---- Geral ---- */
+  var G1base=[Q1.slice(),
+    ["ESC","A·Win","S·Alt","D·Ctl","F·Sft","G","H","J·Sft","K·Ctl","L·Alt",";·Win","'"],
+    ["TAB","Z","X","C","V","B","N","M",",",".","/","RET"]];
+  G1base[0][0]="TAB"; G1base[2][0]="SHFT"; G1base[2][11]="SHFT";
+  var G1mods=["A·Win","S·Alt","D·Ctl","F·Sft","J·Sft","K·Ctl","L·Alt",";·Win"];
+  var GERAL={n:"G",name:"Geral",note:"Atalhos pensados para Windows e Linux (CTRL, não Cmd). GUI = tecla Windows. Toque nos botões do cartão para trocar de camada.",items:[
+   {title:"G1 · Home-row mods",rec:true,
+    desc:"Modificadores na linha do meio: segurar A/S/D/F ou J/K/L/; vira GUI/ALT/CTRL/SHIFT. Tocar digita a letra.",
+    layers:[baseL(G1base,["ESC","Lower","SPC","RET","Raise","BSPC"],G1mods),
+            lay("Lower",LOWR,TH0),lay("Raise",NAVR,TH0)],
+    ganha:"CTRL, ALT e SHIFT sem sair da linha base. Menos tecla nos polegares.",
+    perde:"Exige ajuste de tempo. Digitação rápida pode disparar mod sem querer.",
+    bind:[
+     {h:"Linha do meio",c:["&mt LGUI A","&mt LALT S","&mt LCTRL D","&mt LSHFT F","&mt RSHFT J","&mt RCTRL K","&mt RALT L","&mt RGUI SEMI"]},
+     {h:"Polegares",c:["&kp ESC","&mo Lower","&kp SPACE","&kp RET","&mo Raise","&kp BSPC"]},
+     {h:"Tempo (200 ms, balanced)",c:["&mt { tapping-term-ms = <200>; flavor = \"balanced\"; quick-tap-ms = <175>; };"]},
+     {h:"Conf com Lower+Raise (tri-layer, Conf = camada 4)",c:[TRI]},
+     {h:"Raise",c:["&kp LEFT","&kp DOWN","&kp UP","&kp RIGHT","&kp LC(LEFT)","&kp LC(RIGHT)","&kp HOME","&kp END","&kp PG_UP","&kp PG_DN","&kp DEL"]}]},
+   {title:"G2 · Polegares completos",
+    desc:"Sem home-row mods. CTRL e ALT ficam nos polegares. SHIFT nos mindinhos, como hoje.",
+    layers:[baseL([Q1,Q2,Q3],["CTRL","Lower","SPC","RET","Raise","ALT"]),
+            lay("Lower",LOWR,TH0),
+            lay("Raise",[["TAB","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","BSPC"],
+                         ["CTRL","F11","F12",T,T,T,"←","↓","↑","→",T,T],
+                         ["SHFT",T,T,T,T,T,"HOME","PGDN","PGUP","END",T,"SHFT"]],TH0)],
+    ganha:"Zero tempo de espera. Digitação previsível. F1 a F12 na Raise.",
+    perde:"Polegar ocupado com CTRL e ALT. Atalhos com SHIFT ainda pedem duas mãos.",
+    bind:[
+     {h:"Polegares",c:["&kp LCTRL","&mo Lower","&kp SPACE","&kp RET","&mo Raise","&kp LALT"]},
+     {h:"Conf com Lower+Raise (tri-layer, Conf = camada 4)",c:[TRI]},
+     {h:"Raise",c:["&kp F1","&kp F12","&kp LEFT","&kp DOWN","&kp UP","&kp RIGHT","&kp HOME","&kp END","&kp PG_UP","&kp PG_DN"]}]},
+   {title:"G3 · Minimalista, 4 camadas",
+    desc:"Base, Num (numpad à direita), Sym (símbolos) e Nav+Conf. Só dois polegares abrem camadas.",
+    layers:[baseL([Q1,Q2,Q3],["CTRL","Num·ESC","SPC","RET","Sym·BSP","ALT"]),
+            lay("Num",[["TAB",T,T,T,T,T,"*","7","8","9","-","BSPC"],
+                       ["CTRL",T,T,T,T,T,"+","4","5","6","=","RET"],
+                       ["SHFT",T,T,T,T,T,"0","1","2","3",".","/"]],TH0),
+            lay("Sym",[["TAB","!","@","#","$","%","^","&","*","(",")","BSPC"],
+                       ["CTRL","-","=","[","]","\\","`","'",";",":","\"","RET"],
+                       ["SHFT","_","+","{","}","|","∼","<",">","?",",","."]],TH0),
+            lay("Nav+Conf",BTR,TH0)],
+    ganha:"Poucas camadas para decorar. Cada uma tem um só assunto.",
+    perde:"Nav+Conf só abre com Num e Sym juntas. Sem F1 a F12.",
+    bind:[
+     {h:"Polegares",c:["&kp LCTRL","&lt Num ESC","&kp SPACE","&kp RET","&lt Sym BSPC","&kp LALT"]},
+     {h:"Nav+Conf (Num + Sym juntas; Base 0, Num 1, Sym 2, Nav+Conf 3)",c:["conditional_layers { compatible = \"zmk,conditional-layers\"; tri_layer { if-layers = <1 2>; then-layer = <3>; }; };"]},
+     {h:"Num",c:["&kp N7","&kp N0","&kp KP_PLUS","&kp KP_MULTIPLY","&kp MINUS","&kp EQUAL","&kp DOT"]}]}
+  ]};
+  function showGeral(){renderTab(GERAL)}
+
+  /* ---- Performance ---- */
+  var P1base=baseL([Q1,Q2,Q3],["CTRL","Lower","SPC","RET","Num","ALT"]);
+  var P2base=baseL([Q1,Q2,Q3],["CTRL","Lower","Nav·SPC","SPC·Conf","RET","ALT"]);
+  var P2nav=lay("Nav",[["TAB","C+A","C+Z","C+X","C+C","C+V","HOME","PGDN","PGUP","END","DEL","BSPC"],
+                       ["CTRL","C+S",T,T,T,T,"←","↓","↑","→",T,T],
+                       ["SHFT",T,T,T,T,T,"C←","C→",T,T,T,T]],TH0);
+  var P3base=baseL([Q1,Q2,Q3],["CTRL","Num","SPC","RET","Nav","ALT"]);
+  var COMBOS=[
+   {o:"ESC",k:["Q","W"],p:[1,2],b:"&kp ESC"},
+   {o:"TAB",k:["W","E"],p:[2,3],b:"&kp TAB"},
+   {o:"BSPC",k:["O","P"],p:[9,10],b:"&kp BSPC"},
+   {o:"DEL",k:["I","O"],p:[8,9],b:"&kp DEL"},
+   {o:"ENTER",k:["K","L"],p:[20,21],b:"&kp RET"},
+   {o:"-",k:["M",","],p:[31,32],b:"&kp MINUS"},
+   {o:"=",k:[".","/"],p:[33,34],b:"&kp EQUAL"},
+   {o:"`",k:["Z","X"],p:[25,26],b:"&kp GRAVE"}];
+  var PERF={n:"P",name:"Performance",note:"Atalhos para Windows e Linux (CTRL, não Cmd). Foco em digitar mais rápido e gastar menos bateria.",items:[
+   {title:"P1 · Numpad e teclas F",
+    desc:"Camada Num: numpad 3x3 na mão direita e F1 a F12 em duas linhas na esquerda.",
+    layers:[P1base,
+            lay("Num",[["F1","F2","F3","F4","F5","F6","/","7","8","9","-","BSPC"],
+                       ["F7","F8","F9","F10","F11","F12","*","4","5","6","+",T],
+                       ["SHFT",T,T,T,T,T,"=","1","2","3",".",","]],[T,T,T,"0",T,"RET"])],
+    ganha:"Números e contas sem tirar a mão. F-keys num toque só.",
+    perde:"Um polegar a mais ocupado. Perde a Raise nesse lugar.",
+    bind:[
+     {h:"Acesso",c:["&mo Num"]},
+     {h:"Numpad (usa N7 etc., não depende de NumLock)",c:["&kp N7","&kp N8","&kp N9","&kp N4","&kp N5","&kp N6","&kp N1","&kp N2","&kp N3","&kp N0"]},
+     {h:"Operadores",c:["&kp SLASH","&kp MINUS","&kp KP_MULTIPLY","&kp KP_PLUS","&kp EQUAL","&kp COMMA","&kp DOT","&kp RET"]},
+     {h:"F-keys",c:["&kp F1","&kp F2","&kp F12"]}]},
+   {title:"P2 · Navegação vim e edição",rec:true,
+    desc:"Segurar o espaço esquerdo abre a Nav: setas em H J K L, HOME/END, PGUP/PGDN e CTRL+Z X C V A S à esquerda.",
+    layers:[P2base,P2nav],
+    ganha:"Setas e edição sem sair da base. Tocar ainda digita espaço.",
+    perde:"Toque longo no espaço pode abrir a Nav sem querer. Ajustável.",
+    bind:[
+     {h:"Acesso",c:["&lt Nav SPACE","&lt Conf SPACE"]},
+     {h:"Setas e navegação",c:["&kp LEFT","&kp DOWN","&kp UP","&kp RIGHT","&kp HOME","&kp END","&kp PG_UP","&kp PG_DN","&kp DEL","&kp LC(LEFT)","&kp LC(RIGHT)"]},
+     {h:"Edição",c:["&kp LC(Z)","&kp LC(X)","&kp LC(C)","&kp LC(V)","&kp LC(A)","&kp LC(S)"]}]},
+   {title:"P3 · Combos e menos camadas",
+    desc:"A base quase não muda. Pares de teclas fazem ESC, TAB, ENTER e outros. Camadas: Base, Num/Sym, Nav e Conf.",
+    combos:COMBOS,
+    layers:[P3base,
+            lay("Num/Sym",[["TAB","1","2","3","4","5","6","7","8","9","0","BSPC"],
+                           ["CTRL","!","@","#","$","%","^","&","*","(",")","RET"],
+                           ["SHFT","-","=","[","]","\\","`","'",";",",",".","/"]],TH0),
+            lay("Nav",NAVR,TH0),
+            lay("Conf",BTR,TH0)],
+    ganha:"Menos camadas ativas. Menos behaviors rodando. Digitação mais curta.",
+    perde:"Combos pedem treino. Letras tocadas juntas podem disparar combo sem querer.",
+    tech:"Combos com timeout-ms = <30> evitam falso disparo. Menos camadas e menos behaviors reduzem latência e consumo. CONFIG_ZMK_SLEEP já está ligado.",
+    bind:[
+     {h:"Polegares (Num/Sym = camada 1, Nav = 2; Conf pela tri-layer)",c:["&kp LCTRL","&mo 1","&kp SPACE","&kp RET","&mo 2","&kp LALT"]},
+     {h:"Bloco de combos (posições: linha 1 = 0 a 11, linha 2 = 12 a 23, linha 3 = 24 a 35)",c:["combos { compatible = \"zmk,combos\"; /* um nó por combo */ };"]},
+     {h:"Cada combo (timeout 30 ms)",c:COMBOS.map(function(c){return "combo_"+c.o.toLowerCase().replace(/[^a-z]/g,"x")+" { timeout-ms = <30>; key-positions = <"+c.p.join(" ")+">; bindings = <"+c.b+">; };"})}]}
+  ]};
+  function showPerf(){renderTab(PERF)}
+
+  /* ---- Workflow dev ---- */
+  var WB=function(tag){return baseL([Q1,Q2,Q3],["CTRL","Lower","SPC",tag+"·RET","Raise","ALT"])};
+  var WORK={n:"W",name:"Workflow dev",note:"Atalhos para Windows e Linux (CTRL, não Cmd). Abreviações: ^ = CTRL. Todas as camadas abrem segurando o polegar direito interno; tocar digita ENTER.",items:[
+   {title:"W1 · Browser",
+    desc:"Abas, endereço, busca, zoom e DevTools em teclas únicas.",
+    layers:[WB("Web"),
+            lay("Browser",[[T,"+Aba","×Aba","↺Aba","URL","Busc","◂Aba","Aba▸","PgUp","PgDn","DevT","F5"],
+                           [T,"Recr","Z+","Z-","Z0",T,"Volt","Avan",T,T,T,T],
+                           tr(12)],TH0)],
+    ganha:"Navegar sem mouse. Tudo na mesma mão.",
+    perde:"Camada só para o browser. Mais uma para decorar.",
+    bind:[
+     {h:"Acesso",c:["&lt Browser RET"]},
+     {h:"Abas",c:["&kp LC(T)","&kp LC(W)","&kp LC(LS(T))","&kp LC(TAB)","&kp LC(LS(TAB))","&kp LC(PG_DN)","&kp LC(PG_UP)"]},
+     {h:"Página",c:["&kp LC(L)","&kp LC(F)","&kp F5","&kp LC(R)","&kp F12","&kp LA(LEFT)","&kp LA(RIGHT)"]},
+     {h:"Zoom",c:["&kp LC(EQUAL)","&kp LC(MINUS)","&kp LC(N0)"]}]},
+   {title:"W2 · Terminal",
+    desc:"Copiar, colar, interromper e símbolos de shell na linha do meio.",
+    layers:[WB("Term"),
+            lay("Term",[[T,"Copy","Past","^C","^D","^L","∼","$","↑","↓","`",T],
+                        [T,"^R","TAB",T,T,T,"|","&",">","<","/","\\"],
+                        [T,T,T,T,T,T,"-","_",T,T,T,T]],TH0)],
+    ganha:"Pipe, redirect e & sem SHIFT. CTRL+C e CTRL+D em um toque.",
+    perde:"Copiar e colar usam CTRL+SHIFT no terminal. Não vale para outros apps.",
+    bind:[
+     {h:"Acesso",c:["&lt Term RET"]},
+     {h:"Controle",c:["&kp LC(LS(C))","&kp LC(LS(V))","&kp LC(C)","&kp LC(D)","&kp LC(L)","&kp LC(R)","&kp TAB","&kp UP","&kp DOWN"]},
+     {h:"Símbolos de shell",c:["&kp PIPE","&kp AMPERSAND","&kp GREATER_THAN","&kp LESS_THAN","&kp TILDE","&kp SLASH","&kp BSLH","&kp MINUS","&kp UNDER","&kp DOLLAR","&kp GRAVE"]}]},
+   {title:"W3 · VS Code",rec:true,
+    desc:"Paleta, arquivos, terminal, busca, renomear, comentar e mover linha em um toque.",
+    layers:[WB("Code"),
+            lay("Code",[[T,"Pale","Arq","Term","Side","Expl","Def","Ren","Com","Prox","Dbg",T],
+                        [T,"Busc",T,T,T,T,"Mov↑","Mov↓","DelL",T,T,T],
+                        tr(12)],TH0)],
+    ganha:"Quase tudo do editor sem mouse nem acordes longos.",
+    perde:"Atalhos mudam se você remapear no VS Code. Mantenha o padrão.",
+    after:"Camada única Dev: junta Browser, Term e Code com &tog Dev. Esquerda = Browser, direita = Code, linha de baixo = Term. Sai tocando &tog Dev de novo.",
+    bind:[
+     {h:"Acesso",c:["&lt Code RET"]},
+     {h:"Geral",c:["&kp LC(LS(P))","&kp LC(P)","&kp LC(GRAVE)","&kp LC(B)","&kp LC(LS(F))","&kp LC(LS(E))"]},
+     {h:"Código",c:["&kp F12","&kp F2","&kp LC(SLASH)","&kp LC(D)","&kp F5","&kp LA(UP)","&kp LA(DOWN)","&kp LC(LS(K))"]},
+     {h:"Camada Dev (opcional)",c:["&tog Dev"]}]}
+  ]};
+  function showWork(){renderTab(WORK)}
+
+  function renderTab(cfg){
+    var m=document.createElement("div");m.className="meta";
+    var h=document.createElement("h2");h.textContent=cfg.n+" · "+cfg.name;m.appendChild(h);
+    var b=document.createElement("span");b.className="badge";b.textContent="3 propostas";m.appendChild(b);
+    panel.appendChild(m);
+    var d=document.createElement("p");d.className="desc";d.textContent=cfg.note;panel.appendChild(d);
+    cfg.items.forEach(function(it){panel.appendChild(buildItem(it))});
+  }
+  function line(cls,lab,txt){
+    var s=document.createElement("span");s.className=cls;
+    var b=document.createElement("b");b.textContent=lab+" ";s.appendChild(b);
+    s.appendChild(document.createTextNode(txt));return s;
+  }
+  function buildItem(it){
+    var c=card(it.title,it.desc,it.rec?"Recomendada":null);
+    var cur=0,combo=-1;
+    var holder=document.createElement("div");
+    var info=document.createElement("p");info.className="note";info.style.margin="0";
+    var sel=null;
+    function draw(){
+      var l=it.layers[cur];
+      if(it.combos&&cur===0&&combo>-1){
+        l=Object.assign({},l);l.entryKeys=l.entryKeys.concat(it.combos[combo].k);
+        info.textContent=it.combos[combo].k.join(" + ")+" = "+it.combos[combo].o;
+      }else if(it.combos){info.textContent=cur===0?"Toque num combo para ver as duas teclas.":"Camada "+l.name+"."}
+      holder.innerHTML="";holder.appendChild(boardOf(l));
+      if(sel)Array.prototype.forEach.call(sel.querySelectorAll("button"),function(x,j){x.setAttribute("aria-pressed",j===cur)});
+    }
+    if(it.layers.length>1){
+      sel=document.createElement("div");sel.className="sel";
+      var lb=document.createElement("span");lb.className="lab";lb.textContent="Camada:";sel.appendChild(lb);
+      it.layers.forEach(function(l,j){
+        var x=document.createElement("button");x.type="button";x.className="sbtn";x.textContent=l.name;
+        x.addEventListener("click",function(){cur=j;if(j>0)combo=-1;draw()});sel.appendChild(x);
+      });
+      c.appendChild(sel);
+    }
+    if(it.combos){
+      var ch=document.createElement("div");ch.className="chips";
+      it.combos.forEach(function(cb,j){
+        var x=document.createElement("button");x.type="button";x.className="sbtn";x.textContent=cb.k.join("+")+" = "+cb.o;
+        x.addEventListener("click",function(){cur=0;combo=j;draw();
+          Array.prototype.forEach.call(ch.children,function(y,n){y.setAttribute("aria-pressed",n===j)})});
+        ch.appendChild(x);
+      });
+      c.appendChild(ch);c.appendChild(info);
+    }
+    c.appendChild(holder);
+    draw();
+    var gp=document.createElement("p");gp.className="gp";
+    gp.appendChild(line("g","Ganha:",it.ganha));gp.appendChild(line("p","Perde:",it.perde));
+    c.appendChild(gp);
+    if(it.tech){var t=document.createElement("p");t.className="pnote";t.textContent=it.tech;c.appendChild(t)}
+    if(it.after){var a=document.createElement("p");a.className="pnote";a.textContent=it.after;c.appendChild(a)}
+    var dt=document.createElement("details");
+    var sm=document.createElement("summary");sm.textContent="Bindings ZMK";dt.appendChild(sm);
+    var cs=document.createElement("div");cs.className="codes";
+    it.bind.forEach(function(g){
+      var w=document.createElement("div");
+      var h4=document.createElement("h4");h4.textContent=g.h;w.appendChild(h4);
+      var r=document.createElement("div");r.className="row";
+      g.c.forEach(function(s){var co=document.createElement("code");co.textContent=s;r.appendChild(co)});
+      w.appendChild(r);cs.appendChild(w);
+    });
+    dt.appendChild(cs);c.appendChild(dt);
+    return c;
+  }
   function show(i){
     var layer=L[i];
     Array.prototype.forEach.call(tabs.children,function(b,j){b.setAttribute("aria-selected",j===i)});
     panel.innerHTML="";
+    if(layer.render){layer.render();return}
     if(layer.special){showTask3();return}
     var m=document.createElement("div");m.className="meta";
     m.innerHTML='<h2>'+layer.n+' · '+layer.name+'</h2><span class="badge '+(layer.ok?"ok":"no")+'">'+(layer.ok?"Acessível: ":"Inacessível: ")+layer.entry+'</span>';
