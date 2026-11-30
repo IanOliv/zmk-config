@@ -1,0 +1,242 @@
+<title>Camadas do Corne</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  /* Layout: seletor de camadas no topo, teclado dividido ao centro, fluxo de acesso abaixo */
+  --bg:#f3f4f1; --surface:#ffffff; --fg:#1d2420; --muted:#66706a; --line:#d5dad4;
+  --key:#ffffff; --key-edge:#c3cac3; --trans:#e9ece8; --trans-fg:#a3aba5;
+  --accent:#0f7b6c; --accent-fg:#ffffff; --entry:#c2410c; --entry-bg:#ffedd5;
+  --mod-bg:#e3ecf7; --mod-fg:#1e4a7a; --bt-bg:#dff3ec; --bt-fg:#0b5d4f;
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121715; --surface:#1a211e; --fg:#e6ebe7; --muted:#97a39b; --line:#2c3631;
+  --key:#232c28; --key-edge:#38443e; --trans:#171d1a; --trans-fg:#56625b;
+  --accent:#3fc7ae; --accent-fg:#06211b; --entry:#fb923c; --entry-bg:#3a2210;
+  --mod-bg:#1e3350; --mod-fg:#9cc4f0; --bt-bg:#12372f; --bt-fg:#7fe0c9; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121715; --surface:#1a211e; --fg:#e6ebe7; --muted:#97a39b; --line:#2c3631;
+  --key:#232c28; --key-edge:#38443e; --trans:#171d1a; --trans-fg:#56625b;
+  --accent:#3fc7ae; --accent-fg:#06211b; --entry:#fb923c; --entry-bg:#3a2210;
+  --mod-bg:#1e3350; --mod-fg:#9cc4f0; --bt-bg:#12372f; --bt-fg:#7fe0c9; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);margin:0;
+  padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.9rem}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);
+  padding:8px 14px;border-radius:8px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.tab .n{font-family:var(--mono);font-size:.75rem;opacity:.7}
+.tab .dot{width:8px;height:8px;border-radius:50%;background:var(--entry)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 16px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.meta h2{margin:0;font-size:1.15rem}
+.badge{font-size:.78rem;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.badge.ok{background:var(--bt-bg);color:var(--bt-fg);border-color:transparent}
+.badge.no{background:var(--entry-bg);color:var(--entry);border-color:transparent}
+.desc{margin:0;color:var(--muted);font-size:.92rem;max-width:68ch}
+.scroll{overflow-x:auto;padding-bottom:6px}
+.board{display:flex;gap:28px;justify-content:center;min-width:max-content;margin:0 auto}
+.half{display:flex;flex-direction:column;gap:6px}
+.grid{display:grid;grid-template-columns:repeat(6,46px);gap:6px}
+.col{display:flex;flex-direction:column;gap:6px}
+.thumbs{display:grid;grid-template-columns:repeat(3,46px);gap:6px}
+.half.l .thumbs{justify-content:end}
+.half.r .thumbs{justify-content:start}
+.k{height:46px;border-radius:7px;background:var(--key);border:1px solid var(--key-edge);border-bottom-width:3px;
+  display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;text-align:center;line-height:1.1;padding:2px}
+.k.t{background:var(--trans);border-color:var(--trans);color:var(--trans-fg);font-weight:400}
+.k.m{background:var(--mod-bg);color:var(--mod-fg);border-color:transparent}
+.k.b{background:var(--bt-bg);color:var(--bt-fg);border-color:transparent}
+.k.e{background:var(--entry-bg);color:var(--entry);border-color:var(--entry)}
+.opt{border:1px solid var(--line);border-radius:10px;padding:14px 12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.opt h3{margin:0;font-size:1rem}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.8rem;color:var(--muted)}
+.legend span{display:flex;gap:6px;align-items:center}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid var(--key-edge)}
+.flow{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 16px;min-width:0}
+.flow h2{margin:0 0 12px;font-size:1.05rem}
+.flowrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.node{border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:.88rem;background:var(--bg)}
+.node.ok{border-color:var(--accent)}
+.node.no{border-color:var(--entry);border-style:dashed;color:var(--entry)}
+.arrow{color:var(--muted);font-size:.8rem;font-family:var(--mono)}
+.note{margin:12px 0 0;font-size:.88rem;color:var(--muted)}
+.todo{margin:0;padding-left:1.1rem;font-size:.9rem;display:flex;flex-direction:column;gap:6px}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Camadas do Corne</h1>
+    <p class="sub">5 camadas em <code>corne.keymap</code>. Toque numa aba para ver o teclado.</p>
+  </header>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+  <section class="flow">
+    <h2>Fluxo entre camadas</h2>
+    <div class="flowrow">
+      <span class="node ok">Default</span>
+      <span class="arrow">segurar &amp;mo Lower ──▶</span>
+      <span class="node ok">Lower</span>
+      <span class="arrow">soltar ──▶ volta ao Default</span>
+    </div>
+    <div class="flowrow" style="margin-top:10px">
+      <span class="node no">Raise</span><span class="node no">Utils</span><span class="node no">Conf</span>
+      <span class="arrow">nenhuma tecla ativa estas camadas</span>
+    </div>
+    <p class="note">Para usar a Conf (trocar de aparelho Bluetooth, limpar pareamento) falta uma tecla de acesso. Proposta: <code>&amp;lt Conf SPACE</code> no polegar direito interno.</p>
+  </section>
+  <section class="flow">
+    <h2>Pendências no keymap</h2>
+    <ul class="todo">
+      <li>Raise e Utils são cópias quase idênticas: definir função ou remover uma.</li>
+      <li>Comentários ASCII da Lower não batem com os bindings.</li>
+      <li>Base sem CTRL, GUI e ALT à esquerda: só existem na Lower.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(function(){
+  var T="~"; // trans
+  var SYMS=["!","@","#","$","%"], SYMR=["^","&","*","(",")"];
+  var sh=["_","+","{","}","|","~"], mid=["-","=","[","]","\\","`"];
+  var tr5=[T,T,T,T,T];
+  var raiseR1=["TAB"].concat(SYMS,SYMR,["BSPC"]);
+  var raiseR2=["CTRL"].concat(tr5,mid);
+  var raiseR3=["SHFT"].concat(tr5,sh);
+  var raiseTh=["GUI",T,"SPC","RET",T,"ALT"];
+  var L=[
+   {name:"Default",n:0,ok:true,entry:"camada base",
+    desc:"Camada base: letras, ESC, TAB, ENTER e SHIFT. Os polegares têm setas e duas teclas de espaço. A tecla laranja abre a Lower enquanto estiver pressionada.",
+    rows:[["ESC","Q","W","E","R","T","Y","U","I","O","P","BSPC"],
+          ["TAB","A","S","D","F","G","H","J","K","L",";","RET"],
+          ["SHFT","Z","X","C","V","B","N","M",",",".","LOWER","ALT"]],
+    th:["←","→","SPC","SPC","↓","↑"],entryKeys:["LOWER"]},
+   {name:"Lower",n:1,ok:true,entry:"segurar a tecla LOWER (/ à direita)",
+    desc:"Números 1 a 0 na linha de cima e pontuação na direita. CTRL, ALT e GUI ficam nos polegares da esquerda.",
+    rows:[["TAB","1","2","3","4","5","6","7","8","9","0","BSPC"],
+          ["CTRL"].concat(tr5,mid),
+          ["SHFT"].concat(tr5,sh)],
+    th:["CTRL","ALT","GUI","RET",T,"ALT"]},
+   {name:"Raise",n:2,ok:false,entry:"sem tecla de acesso",
+    desc:"Símbolos com shift (! @ # $ %) na linha de cima e pontuação na direita. Nenhuma tecla ativa esta camada hoje.",
+    rows:[raiseR1,raiseR2,raiseR3],th:raiseTh},
+   {name:"Utils",n:3,ok:false,entry:"sem tecla de acesso",
+    desc:"Cópia idêntica da Raise. Sem função própria e sem tecla de acesso.",
+    rows:[raiseR1,raiseR2,raiseR3],th:raiseTh},
+   {name:"Conf",n:4,ok:false,entry:"sem tecla de acesso",
+    desc:"Controle Bluetooth: BTCLR apaga o pareamento do perfil ativo; BT1 a BT5 escolhem o aparelho. Setas na direita. Sem tecla de acesso, não dá para usar.",
+    rows:[raiseR1,
+          ["BTCLR","BT1","BT2","BT3","BT4","BT5","←","↓","↑","→",T,T],
+          raiseR3],th:raiseTh},
+   {name:"Tarefa 3",n:"?",ok:true,special:true}
+  ];
+  var off=[14,14,4,0,4,8];
+  function kcls(l,x,layer){
+    if(x===T)return"k t";
+    if(layer.entryKeys&&layer.entryKeys.indexOf(x)>-1)return"k e";
+    if(/^BT/.test(x))return"k b";
+    if(["CTRL","ALT","GUI","SHFT"].indexOf(x)>-1)return"k m";
+    return"k";
+  }
+  function lbl(x){return x===T?"▽":(x==="LOWER"?"Lower":x)}
+  function half(layer,side,cb){
+    var h=document.createElement("div");h.className="half "+(side==="l"?"l":"r");
+    var g=document.createElement("div");g.className="grid";
+    for(var c=0;c<6;c++){
+      var col=document.createElement("div");col.className="col";
+      var o=side==="l"?off[c]:off[5-c];
+      col.style.marginTop=o+"px";
+      var gc=side==="l"?c:c+6;
+      for(var r=0;r<3;r++){
+        var x=layer.rows[r][gc],k=document.createElement("div");
+        k.className=kcls(layer,x,layer);k.textContent=lbl(x);col.appendChild(k);
+        if(cb){k.style.cursor="pointer";k.tabIndex=0;(function(r2,g2,k2){var f=function(){cb("r",r2,g2)};k2.addEventListener("click",f);k2.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}})})(r,gc,k);}
+      }
+      g.appendChild(col);
+    }
+    h.appendChild(g);
+    var t=document.createElement("div");t.className="thumbs";
+    var th=side==="l"?layer.th.slice(0,3):layer.th.slice(3);
+    th.forEach(function(x,ti){var k=document.createElement("div");k.className=kcls(0,x,layer);k.textContent=lbl(x);t.appendChild(k);
+      if(cb){k.style.cursor="pointer";k.tabIndex=0;var gi=(side==="l"?0:3)+ti;var f=function(){cb("t",0,gi)};k.addEventListener("click",f);k.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}})}});
+    h.appendChild(t);return h;
+  }
+  var tabs=document.getElementById("tabs"),panel=document.getElementById("panel");
+  function boardOf(layer,cb){
+    var sc=document.createElement("div");sc.className="scroll";
+    var b=document.createElement("div");b.className="board";
+    b.appendChild(half(layer,"l",cb));b.appendChild(half(layer,"r",cb));
+    sc.appendChild(b);return sc;
+  }
+  function card(title,text,badge){
+    var c=document.createElement("div");c.className="opt";
+    var h=document.createElement("div");h.className="meta";
+    h.innerHTML="<h3></h3>"+(badge?'<span class="badge ok">'+badge+"</span>":"");
+    h.firstChild.textContent=title;c.appendChild(h);
+    var p=document.createElement("p");p.className="desc";p.textContent=text;c.appendChild(p);
+    return c;
+  }
+  function showTask3(){
+    var base=L[0];
+    var m=document.createElement("div");m.className="meta";
+    m.innerHTML='<h2>Tarefa 3 · acesso à camada Conf</h2><span class="badge no">Aguardando sua escolha</span>';
+    panel.appendChild(m);
+    var d=document.createElement("p");d.className="desc";
+    d.textContent="Hoje nenhuma tecla abre a Conf. Em cada opção, a tecla laranja é a que muda. Ponto de partida: o 2º SPACE (polegar direito interno).";
+    panel.appendChild(d);
+    function withTh(i,lab){var c=Object.assign({},base);c.th=base.th.slice();c.th[i]=lab;c.entryKeys=["LOWER",lab];return c}
+    var A=card("A · &mo Conf","Segurar a tecla abre a Conf. O toque não digita nada. Você perde um dos dois espaços; o SPACE do polegar esquerdo continua.");
+    A.appendChild(boardOf(withTh(3,"Conf")));
+    var B=card("B · &lt Conf SPACE","Tocar digita espaço, segurar abre a Conf. Mantém os dois espaços. Em digitação rápida, um toque longo pode abrir a Conf sem querer; dá para ajustar o tempo depois.","Recomendada");
+    B.appendChild(boardOf(withTh(3,"SPC·Conf")));
+    var C=card("C · outra tecla","Toque em qualquer tecla do teclado abaixo para ela virar o acesso à Conf (&mo Conf).");
+    var info=document.createElement("p");info.className="note";info.textContent="Nenhuma tecla escolhida.";
+    var holder=document.createElement("div");
+    var pick=null;
+    function drawC(){
+      var lay=Object.assign({},base);lay.rows=base.rows.map(function(r){return r.slice()});lay.th=base.th.slice();lay.entryKeys=["LOWER","Conf"];
+      if(pick){ if(pick.kind==="t")lay.th[pick.i]="Conf"; else lay.rows[pick.r][pick.i]="Conf"; }
+      holder.innerHTML="";
+      holder.appendChild(boardOf(lay,function(kind,r,i){
+        var cur=kind==="t"?base.th[i]:base.rows[r][i];
+        if(cur==="LOWER"){info.textContent="Essa tecla já abre a Lower. Escolha outra.";return}
+        pick={kind:kind,r:r,i:i};
+        info.textContent="Escolhida: "+lbl(cur)+" vira &mo Conf. Você perde essa função na camada base.";
+        drawC();
+      }));
+    }
+    drawC();
+    C.appendChild(holder);C.appendChild(info);
+    [A,B,C].forEach(function(x){panel.appendChild(x)});
+  }
+  function show(i){
+    var layer=L[i];
+    Array.prototype.forEach.call(tabs.children,function(b,j){b.setAttribute("aria-selected",j===i)});
+    panel.innerHTML="";
+    if(layer.special){showTask3();return}
+    var m=document.createElement("div");m.className="meta";
+    m.innerHTML='<h2>'+layer.n+' · '+layer.name+'</h2><span class="badge '+(layer.ok?"ok":"no")+'">'+(layer.ok?"Acessível: ":"Inacessível: ")+layer.entry+'</span>';
+    panel.appendChild(m);
+    var d=document.createElement("p");d.className="desc";d.textContent=layer.desc;panel.appendChild(d);
+    var sc=document.createElement("div");sc.className="scroll";
+    var b=document.createElement("div");b.className="board";
+    b.appendChild(half(layer,"l"));b.appendChild(half(layer,"r"));
+    sc.appendChild(b);panel.appendChild(sc);
+    var lg=document.createElement("div");lg.className="legend";
+    lg.innerHTML='<span><i style="background:var(--key)"></i>tecla</span><span><i style="background:var(--trans)"></i>▽ herda da camada de baixo</span><span><i style="background:var(--mod-bg)"></i>modificador</span><span><i style="background:var(--bt-bg)"></i>Bluetooth</span><span><i style="background:var(--entry-bg);border-color:var(--entry)"></i>abre outra camada</span>';
+    panel.appendChild(lg);
+  }
+  L.forEach(function(l,i){
+    var b=document.createElement("button");b.className="tab";b.setAttribute("role","tab");
+    b.innerHTML='<span class="n">'+l.n+'</span>'+l.name+(l.ok?"":'<span class="dot" title="inacessível"></span>');
+    b.addEventListener("click",function(){show(i)});tabs.appendChild(b);
+  });
+  show(0);
+})();
+</script>
