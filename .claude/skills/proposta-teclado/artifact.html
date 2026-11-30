@@ -163,7 +163,8 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
    {name:"Performance",n:"P",ok:true,special:true,render:showPerf},
    {name:"Workflow dev",n:"W",ok:true,special:true,render:showWork},
    {name:"Branch base",n:"B",ok:true,special:true,render:showBase},
-   {name:"Esta branch",n:"E",ok:true,special:true,render:showMine}
+   {name:"Esta branch",n:"E",ok:true,special:true,render:showMine},
+   {name:"Buracos 1-4",n:"H",ok:true,special:true,render:showHoles}
   ];
   var off=[14,14,4,0,4,8];
   function kcls(l,x,layer){
@@ -551,6 +552,52 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
     ].forEach(function(t){var li=document.createElement("li");li.textContent=t;ul.appendChild(li)});
     c.appendChild(ul);panel.appendChild(c);
   }
+  /* ===== Buracos 1 a 4: / ? , ' " , SHIFT direito, CTRL/ALT/GUI na base ===== */
+  var H0=L[0], H1=L[1];
+  function hbase(r2,r3,th,entry,mods){
+    return lay("Base",[H0.rows[0],r2,r3],th,{entry:["Lower","SPC·Conf"].concat(entry||[]),mods:mods||[]});
+  }
+  function hlow(r3,th,entry){
+    return lay("Lower",[H1.rows[0],H1.rows[1],r3],th,{entry:entry||[]});
+  }
+  var R2=H0.rows[1].slice(), R3=H0.rows[2].slice();
+  R3[10]="Lower";R3[11]="ALT";
+  function with3(arr,i,v){var a=arr.slice();a[i]=v;return a}
+  var LOWR3=H1.rows[2];
+  var HOLES={n:"H",name:"Buracos 1 a 4",badge:"3 propostas",note:"Corrige: 1) / e ?  2) ' e \"  3) SHIFT direito  4) CTRL, ALT e GUI na base. Laranja = tecla que mudou. Toque nos botões para ver a Base e a Lower.",items:[
+   {title:"A · Mínima (corrige 1, 2 e 3)",
+    desc:"A base só troca ALT direito por SHIFT direito. A Lower ganha / ? ' e \" na linha de baixo.",
+    layers:[hbase(R2,with3(R3,11,"RSHF"),H0.th,["RSHF"]),
+            hlow(["SHFT"].concat(tr(5),["/","?","'","\"",T,T]),H1.th,["/","?","'","\""])],
+    ganha:"Mexe em pouca coisa. Sem tempo de espera.",
+    perde:"CTRL, ALT e GUI seguem só na Lower. A Lower perde _ + { } (saem com SHIFT em - = [ ]).",
+    bind:[
+     {h:"Base, linha 3, última tecla",c:["&kp RSHFT"]},
+     {h:"Lower, linha 3, lado direito",c:["&kp FSLH","&kp QMARK","&kp APOS","&kp DQT","&trans","&trans"]}]},
+   {title:"B · Base completa (corrige 1 a 4)",rec:true,
+    desc:"CTRL e ALT vão para o polegar esquerdo. A Lower vai para o polegar direito e libera a tecla / . ' e SHIFT direito entram na base.",
+    layers:[hbase(with3(R2,11,"'"),with3(with3(R3,10,"/"),11,"RSHF"),["CTRL","ALT","SPC","SPC·Conf","Lower","RET"],["'","/","RSHF","CTRL","ALT","RET"]),
+            hlow(LOWR3,["CTRL","ALT","GUI",T,T,T],[])],
+    ganha:"Base completa, como teclado comum. Sem tempo de espera. GUI na Lower.",
+    perde:"As setas saem da base: ficam na Conf, ao lado dos botões BT. ENTER muda para o polegar.",
+    bind:[
+     {h:"Polegares",c:["&kp LCTRL","&kp LALT","&kp SPACE","&lt Conf SPACE","&mo Lower","&kp RET"]},
+     {h:"Base, linha 2, última tecla",c:["&kp APOS"]},
+     {h:"Base, linha 3, duas últimas",c:["&kp FSLH","&kp RSHFT"]},
+     {h:"Lower, polegares",c:["&kp LCTRL","&kp LALT","&kp LGUI","&trans","&trans","&trans"]}]},
+   {title:"C · Home-row mods (corrige 1 a 4)",
+    desc:"Segurar A S D F ou J K L ; vira WIN, ALT, CTRL, SHIFT. ALT direito vira /. A Lower ganha ' e \".",
+    layers:[hbase(["TAB","A·Win","S·Alt","D·Ctl","F·Sft","G","H","J·Sft","K·Ctl","L·Alt",";·Win","RET"],with3(R3,11,"/"),H0.th,["/"],["A·Win","S·Alt","D·Ctl","F·Sft","J·Sft","K·Ctl","L·Alt",";·Win"]),
+            hlow(["SHFT"].concat(tr(5),["_","+","{","}","'","\""]),H1.th,["'","\""])],
+    ganha:"Todos os modificadores sem tirar a mão da linha do meio. Polegares não mudam.",
+    perde:"Exige ajuste de tempo. Digitação rápida pode disparar mod sem querer.",
+    bind:[
+     {h:"Linha do meio",c:["&mt LGUI A","&mt LALT S","&mt LCTRL D","&mt LSHFT F","&mt RSHFT J","&mt RCTRL K","&mt RALT L","&mt RGUI SEMI"]},
+     {h:"Tempo (200 ms, balanced)",c:["&mt { tapping-term-ms = <200>; flavor = \"balanced\"; quick-tap-ms = <175>; };"]},
+     {h:"Base, linha 3, última tecla",c:["&kp FSLH"]},
+     {h:"Lower, linha 3, lado direito",c:["&kp UNDER","&kp PLUS","&kp LBRC","&kp RBRC","&kp APOS","&kp DQT"]}]}
+  ]};
+  function showHoles(){renderTab(HOLES)}
   function show(i){
     var layer=L[i];
     Array.prototype.forEach.call(tabs.children,function(b,j){b.setAttribute("aria-selected",j===i)});
