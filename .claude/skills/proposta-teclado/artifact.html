@@ -164,11 +164,11 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
           ["BTCLR","BT1","BT2","BT3","BT4","BT5","←","↓","↑","→","RST","BOOT"],
           ["SHFT","USB","BLE","OUT",T,T,"_","+","{","}","|","~"]],th:raiseTh,modKeys:["USB","BLE","OUT"],entryKeys:["RST","BOOT"]},
    {name:"Edit",n:4,ok:true,entry:"segurar o SPACE esquerdo (SPC·Edit)",
-    desc:"Atalhos CTRL na mesma posição da letra: Z desfaz, X corta, C copia, V cola. Também A seleciona tudo, S salva, F busca, Y refaz e B cola sem formatação. Mão direita: HOME, PGDN, PGUP, END, DEL, setas, pular palavra e mídia. Tocar o SPACE ainda digita espaço.",
+    desc:"Atalhos CTRL na mesma posição da letra: Z desfaz, X corta, C copia, V cola. Também A seleciona tudo, S salva, F busca, Y refaz e B cola sem formatação. CAPW liga o Caps Word: digita MAIÚSCULAS até o espaço ou ponto. Mão direita: HOME, PGDN, PGUP, END, DEL, setas, pular palavra e mídia. Tocar o SPACE ainda digita espaço.",
     rows:[tr(6).concat(["^Y","HOME","PGDN","PGUP","END","DEL"]),
-          [T,"^A","^S",T,"^F",T].concat(["←","↓","↑","→",T,T]),
+          [T,"^A","^S","CAPW","^F",T].concat(["←","↓","↑","→",T,T]),
           [T,"^Z","^X","^C","^V","^⇧V"].concat(["C←","C→","MUTE","VOL-","VOL+","PLAY"])],
-    th:tr(6)},
+    th:tr(6),entryKeys:["CAPW"]},
    {name:"Tarefa 3",n:"?",ok:true,special:true},
    {name:"Geral",n:"G",ok:true,special:true,render:showGeral},
    {name:"Performance",n:"P",ok:true,special:true,render:showPerf},
@@ -560,7 +560,8 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
      "corne.conf: debounce eager (press 1 ms, release 10 ms).",
      "build.yaml: corne_left, corne_right e settings_reset.",
      "west.yml e workflow: ZMK fixado em v0.3.0.",
-     "Keymap: Conf com &lt Conf SPACE e teclas OUT_USB, OUT_BLE e OUT_TOG."
+     "Keymap: Conf com &lt Conf SPACE e teclas OUT_USB, OUT_BLE e OUT_TOG.",
+     "Caps Word na Edit (CAPW) e display-name em todas as camadas: o nice!view mostra a camada ativa."
     ].forEach(function(t){var li=document.createElement("li");li.textContent=t;ul.appendChild(li)});
     c.appendChild(ul);panel.appendChild(c);
   }
