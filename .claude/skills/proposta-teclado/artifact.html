@@ -176,7 +176,8 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
    {name:"Branch base",n:"B",ok:true,special:true,render:showBase},
    {name:"Esta branch",n:"E",ok:true,special:true,render:showMine},
    {name:"Buracos 1-4",n:"H",ok:true,special:true,render:showHoles},
-   {name:"Lacunas 1-5",n:"L",ok:true,special:true,render:showGaps}
+   {name:"Lacunas 1-5",n:"L",ok:true,special:true,render:showGaps},
+   {name:"Mouse",n:"M",ok:true,special:true,render:showMouse}
   ];
   var off=[14,14,4,0,4,8];
   function kcls(l,x,layer){
@@ -658,6 +659,34 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
      {h:"Raise: F-keys, acesso pela Lower",c:["&mo Raise","&kp F1","&kp F12"]}].concat(BOOTB)}
   ]};
   function showGaps(){renderTab(GAPS)}
+  /* ===== Mouse: mover cursor, rolar e clicar pelo teclado ===== */
+  var MSE_ENTRY=["M←","M↓","M↑","M→","ML","MM","MR","ScL","ScD","ScU","ScR","SAI"];
+  var MC=L[3];
+  var MC_TOG=gl("Conf",[MC.rows[0],MC.rows[1],["SHFT","USB","BLE","OUT","MOUSE",T,"_","+","{","}","|","~"]],MC.th,["MOUSE"],["USB","BLE","OUT"]);
+  var MOUSE={n:"M",name:"Mouse",badge:"2 propostas",note:"Camada Mouse ligada e desligada por toggle: tecla MOUSE na Conf liga, SAI (canto esquerdo de cima) desliga. M = mouse, Sc = scroll. Precisa de CONFIG_ZMK_POINTING=y. Funciona por Bluetooth no PC e no iPhone (o iPhone só aceita mouse se AssistiveTouch estiver ligado).",items:[
+   {title:"A · Mover com HJKL, clicar com a esquerda",rec:true,
+    desc:"Mão direita move (H J K L) e rola (Y U I O). Mão esquerda clica: D esquerdo, F direito, S meio. Polegares também clicam.",
+    layers:[gl("Mouse",[["SAI",T,T,T,T,T,"ScL","ScD","ScU","ScR",T,T],[T,T,"MM","ML","MR",T,"M←","M↓","M↑","M→",T,T],tr(12)],[T,T,"ML","MR",T,T],MSE_ENTRY),MC_TOG],
+    ganha:"Posição igual ao vim. Clique e movimento sem tirar as mãos da linha do meio.",
+    perde:"Camada ligada por toggle: lembre de sair com SAI. Mover na diagonal exige duas teclas.",
+    bind:[
+     {h:"Camada e toggle (Mouse = camada 5)",c:["#define Mouse 5","&tog Mouse"]},
+     {h:"Mover",c:["&mmv MOVE_LEFT","&mmv MOVE_DOWN","&mmv MOVE_UP","&mmv MOVE_RIGHT"]},
+     {h:"Rolar",c:["&msc SCRL_LEFT","&msc SCRL_DOWN","&msc SCRL_UP","&msc SCRL_RIGHT"]},
+     {h:"Clicar",c:["&mkp LCLK","&mkp RCLK","&mkp MCLK"]},
+     {h:"corne.conf e keymap",c:["CONFIG_ZMK_POINTING=y","#include <dt-bindings/zmk/pointing.h>"]}]},
+   {title:"B · Mover com WASD, clicar com a direita",
+    desc:"Mão esquerda move (W A S D). Mão direita clica (J esquerdo, K meio, L direito) e rola (N M , .).",
+    layers:[gl("Mouse",[["SAI",T,"M↑",T,T,T,T,T,T,T,T,T],[T,"M←","M↓","M→",T,T,T,"ML","MM","MR",T,T],[T,T,T,T,T,T,"ScL","ScD","ScU","ScR",T,T]],[T,T,T,"ML","MR",T],MSE_ENTRY),MC_TOG],
+    ganha:"Movimento com a esquerda é natural para quem joga. A direita fica livre para clicar.",
+    perde:"Rolar e clicar disputam a mesma mão. Mover continua exigindo duas teclas na diagonal.",
+    bind:[
+     {h:"Camada e toggle (Mouse = camada 5)",c:["#define Mouse 5","&tog Mouse"]},
+     {h:"Mover",c:["&mmv MOVE_UP","&mmv MOVE_LEFT","&mmv MOVE_DOWN","&mmv MOVE_RIGHT"]},
+     {h:"Rolar e clicar",c:["&msc SCRL_UP","&msc SCRL_DOWN","&mkp LCLK","&mkp MCLK","&mkp RCLK"]},
+     {h:"Velocidade (opcional, no keymap)",c:["&mmv { time-to-max-speed-ms = <500>; acceleration-exponent = <1>; };"]}]}
+  ]};
+  function showMouse(){renderTab(MOUSE)}
   function show(i){
     var layer=L[i];
     Array.prototype.forEach.call(tabs.children,function(b,j){b.setAttribute("aria-selected",j===i)});
