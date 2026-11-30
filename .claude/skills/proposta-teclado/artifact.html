@@ -162,7 +162,8 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
    {name:"Geral",n:"G",ok:true,special:true,render:showGeral},
    {name:"Performance",n:"P",ok:true,special:true,render:showPerf},
    {name:"Workflow dev",n:"W",ok:true,special:true,render:showWork},
-   {name:"Branch base",n:"B",ok:true,special:true,render:showBase}
+   {name:"Branch base",n:"B",ok:true,special:true,render:showBase},
+   {name:"Esta branch",n:"E",ok:true,special:true,render:showMine}
   ];
   var off=[14,14,4,0,4,8];
   function kcls(l,x,layer){
@@ -522,6 +523,31 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
      "corne.conf: sleep e TX +8 dBm quase todos comentados; sobra só CONFIG_BT_CTLR_TX_PWR_PLUS_8. Por isso o build da base não quebra no símbolo IDLE_SLEEP_TIME da main.",
      "build.yaml: +settings_reset. west.yml e workflow: ZMK fixado em v0.3 (main usa @main).",
      "Não tem: BLE experimental, debounce eager e acesso à Conf por &lt (são desta branch de trabalho)."
+    ].forEach(function(t){var li=document.createElement("li");li.textContent=t;ul.appendChild(li)});
+    c.appendChild(ul);panel.appendChild(c);
+  }
+  /* ===== Esta branch: config atual de claude/pensive-meitner-eryw41 ===== */
+  var MINE={n:"E",name:"Esta branch",badge:"5 camadas",note:"Lido de config/corne.keymap e corne.conf da branch claude/pensive-meitner-eryw41. Toque nos botões para trocar de camada.",items:[
+   {title:"Keymap desta branch",
+    desc:"5 camadas: Default, Lower, Raise, Utils e Conf. A Conf abre segurando o polegar direito interno (SPC·Conf). Raise e Utils seguem sem acesso.",
+    layers:L.slice(0,5).map(function(l){return lay(l.name,l.rows,l.th,{entry:l.entryKeys,mods:l.modKeys})}),
+    ganha:"Conf acessível, controle de saída USB/BLE e Bluetooth mais estável.",
+    perde:"Base sem CTRL, GUI e ALT à esquerda. Raise e Utils iguais e sem tecla de acesso.",
+    bind:[
+     {h:"Acesso",c:["&mo Lower","&lt Conf SPACE"]},
+     {h:"Conf: Bluetooth",c:["&bt BT_CLR","&bt BT_SEL 0","&bt BT_SEL 4"]},
+     {h:"Conf: saída",c:["&out OUT_USB","&out OUT_BLE","&out OUT_TOG"]}]}
+  ]};
+  function showMine(){
+    renderTab(MINE);
+    var c=card("Configuração desta branch","corne.conf, build.yaml e versão do ZMK.");
+    var ul=document.createElement("ul");ul.className="todo";
+    ["corne.conf: ZMK_SLEEP ligado, IDLE_SLEEP_TIMEOUT = 3600000 (1 h), TX +8 dBm.",
+     "corne.conf: BLE experimental (ZMK_BLE_EXPERIMENTAL_CONN) para estabilizar o split.",
+     "corne.conf: debounce eager (press 1 ms, release 10 ms).",
+     "build.yaml: corne_left, corne_right e settings_reset.",
+     "west.yml e workflow: ZMK fixado em v0.3.0.",
+     "Keymap: Conf com &lt Conf SPACE e teclas OUT_USB, OUT_BLE e OUT_TOG."
     ].forEach(function(t){var li=document.createElement("li");li.textContent=t;ul.appendChild(li)});
     c.appendChild(ul);panel.appendChild(c);
   }
