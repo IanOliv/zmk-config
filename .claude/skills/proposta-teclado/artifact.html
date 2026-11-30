@@ -161,7 +161,8 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
    {name:"Tarefa 3",n:"?",ok:true,special:true},
    {name:"Geral",n:"G",ok:true,special:true,render:showGeral},
    {name:"Performance",n:"P",ok:true,special:true,render:showPerf},
-   {name:"Workflow dev",n:"W",ok:true,special:true,render:showWork}
+   {name:"Workflow dev",n:"W",ok:true,special:true,render:showWork},
+   {name:"Branch base",n:"B",ok:true,special:true,render:showBase}
   ];
   var off=[14,14,4,0,4,8];
   function kcls(l,x,layer){
@@ -421,7 +422,7 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
   function renderTab(cfg){
     var m=document.createElement("div");m.className="meta";
     var h=document.createElement("h2");h.textContent=cfg.n+" · "+cfg.name;m.appendChild(h);
-    var b=document.createElement("span");b.className="badge";b.textContent="3 propostas";m.appendChild(b);
+    var b=document.createElement("span");b.className="badge";b.textContent=cfg.badge||"3 propostas";m.appendChild(b);
     panel.appendChild(m);
     var d=document.createElement("p");d.className="desc";d.textContent=cfg.note;panel.appendChild(d);
     cfg.items.forEach(function(it){panel.appendChild(buildItem(it))});
@@ -484,6 +485,45 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
     });
     dt.appendChild(cs);c.appendChild(dt);
     return c;
+  }
+  /* ===== Branch base: config que está na branch "base" ===== */
+  function ap(arr){return arr.map(function(x){return "⌥"+x})}
+  var B_R1=["TAB","!","@","#","$","%","^","&","*","(",")","BSPC"];
+  var B_RAISE=[B_R1,["CTRL"].concat(tr(5),["-","=","[","]","\\","`"]),["SHFT"].concat(tr(5),["_","+","{","}","|","∼"])];
+  var B_TH6=["GUI",T,"SPC","RET",T,"ALT"];
+  var BASEBR={n:"B",name:"Branch base",badge:"8 camadas",note:"Lido de origin/base (config/corne.keymap). Toque nos botões para trocar de camada. Camadas com ponto laranja na aba Lower/Conf são as que abrem outras.",items:[
+   {title:"Keymap da branch base",
+    desc:"8 camadas: Default, Lower, Raise, Utils, Conf, VSCode, VDJ e VDJ-settings. Só Default, Lower, Conf e VDJ são alcançáveis.",
+    layers:[
+     lay("Default",[["ESC","Q","W","E","R","T","Y","U","I","O","P","BSPC"],["TAB","A","S","D","F","G","H","J","K","L",";","RET"],["SHFT","Z","X","C","V","B","N","M",",",".","Lower","ALT"]],["CTRL","ALT","SPC","SPC","↓","↑"],{entry:["Lower"]}),
+     lay("Lower",[["'","1","2","3","4","5","6","7","8","9","0","BSPC"],tr(6).concat(["-","=","[","]","\\","`"]),["SHFT"].concat(tr(5),["'","+","|","/","|","∼"])],["←","→","GUI","←","→","Conf"],{entry:["Conf"]}),
+     lay("Raise",B_RAISE,B_TH6),
+     lay("Utils",B_RAISE,B_TH6),
+     lay("Conf",[B_R1,["BTCLR","BT1","BT2","BT3","BT4","BT5","←","↓","↑","→",T,T],["→Def","→VDJ","USB","BLE","OUT",T,"_","+","{","}","|","∼"]],B_TH6,{entry:["→Def","→VDJ"],mods:["USB","BLE","OUT"]}),
+     lay("VSCode",[["ESC","^P","^E","^F","^⇧F","^`","^W","^⇧T","^Tab","^PgU","^PgD","BSPC"],["TAB","^A","^S","^D","^K","^H","←","↓","↑","→","^B","RET"],["SHFT","^Z","^X","^C","^V","^B","^N","^M","^,","^.","Lower","^⇧/"]],["CTRL","ALT","SPC","^RET","^+","^-"],{entry:["Lower"]}),
+     lay("VDJ",[ap(["1","2","3","4","5","6","7","8","9","0","-","="]),ap(["W","R","A","S","D","F","J","K","L","\\","P","I"]),ap(["E","T","Z","X","C","V","M",",",".","/","[","O"])],["→Conf","⌥⌫","⌥↑","⌥↓","⌥←","⌥→"],{entry:["→Conf"]}),
+     lay("VDJ-set",[ap(["1","2","3","4","5","6","7","8","9","0","-","="]),ap(["W","Q","G","S","D","F","J","K","L","\\","P","I"]),ap(["E","Y","Z","X","C","V","M",",",".","/","[","O"])],["⌥Tab","⌥⌫","⌥↑","⌥↓","⌥←","⌥→"],{})],
+    ganha:"Controle de saída USB/BLE, atalhos de VS Code e camada de DJ (Virtual DJ).",
+    perde:"VSCode e VDJ-settings não têm tecla de acesso. Raise e Utils seguem iguais e sem acesso.",
+    bind:[
+     {h:"Conf: saídas e troca de camada",c:["&to Default","&to VDJ","&out OUT_USB","&out OUT_BLE","&out OUT_TOG"]},
+     {h:"Lower abre Conf",c:["&mo Conf (polegar direito externo da Lower)"]},
+     {h:"Home-row mods (comentado, inativo)",c:["hm: homerow_mods { flavor = \"tap-preferred\"; tapping-term-ms = <150>; }"]},
+     {h:"Falta",c:["&to VSCode","&to VDJ-settings"]}]}
+  ]};
+  function showBase(){
+    renderTab(BASEBR);
+    var c=card("Diferenças da base para a main","O que a branch base tem e a main não.");
+    var ul=document.createElement("ul");ul.className="todo";
+    ["Keymap: +4 camadas (VSCode, VDJ, VDJ-settings e nomes display-name) e +include outputs.h.",
+     "Conf ganhou &to Default, &to VDJ e &out USB/BLE/TOG. Lower ganhou &mo Conf no polegar externo direito.",
+     "Default: polegares CTRL ALT SPC | SPC ↓ ↑ (main: ← → SPC | SPC ↓ ↑).",
+     "Home-row mods: comportamento hm definido, uso comentado (inativo).",
+     "corne.conf: sleep e TX +8 dBm quase todos comentados; sobra só CONFIG_BT_CTLR_TX_PWR_PLUS_8. Por isso o build da base não quebra no símbolo IDLE_SLEEP_TIME da main.",
+     "build.yaml: +settings_reset. west.yml e workflow: ZMK fixado em v0.3 (main usa @main).",
+     "Não tem: BLE experimental, debounce eager e acesso à Conf por &lt (são desta branch de trabalho)."
+    ].forEach(function(t){var li=document.createElement("li");li.textContent=t;ul.appendChild(li)});
+    c.appendChild(ul);panel.appendChild(c);
   }
   function show(i){
     var layer=L[i];
