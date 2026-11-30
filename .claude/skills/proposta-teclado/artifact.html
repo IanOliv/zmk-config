@@ -162,13 +162,19 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
     desc:"Controle Bluetooth: BTCLR apaga o pareamento do perfil ativo; BT1 a BT5 escolhem o aparelho. Setas na direita. RST reinicia a metade; BOOT abre o bootloader para gravar firmware. Acesso: segurar o SPACE do polegar direito interno (&lt Conf SPACE).",
     rows:[raiseR1,
           ["BTCLR","BT1","BT2","BT3","BT4","BT5","←","↓","↑","→","RST","BOOT"],
-          ["SHFT","USB","BLE","OUT",T,T,"_","+","{","}","|","~"]],th:raiseTh,modKeys:["USB","BLE","OUT"],entryKeys:["RST","BOOT"]},
+          ["SHFT","USB","BLE","OUT","MOUSE",T,"_","+","{","}","|","~"]],th:raiseTh,modKeys:["USB","BLE","OUT"],entryKeys:["RST","BOOT","MOUSE"]},
    {name:"Edit",n:4,ok:true,entry:"segurar o SPACE esquerdo (SPC·Edit)",
     desc:"Atalhos CTRL na mesma posição da letra: Z desfaz, X corta, C copia, V cola. Também A seleciona tudo, S salva, F busca, Y refaz e B cola sem formatação. CAPW liga o Caps Word: digita MAIÚSCULAS até o espaço ou ponto. Mão direita: HOME, PGDN, PGUP, END, DEL, setas, pular palavra e mídia. Tocar o SPACE ainda digita espaço.",
     rows:[tr(6).concat(["^Y","HOME","PGDN","PGUP","END","DEL"]),
           [T,"^A","^S","CAPW","^F",T].concat(["←","↓","↑","→",T,T]),
           [T,"^Z","^X","^C","^V","^⇧V"].concat(["C←","C→","MUTE","VOL-","VOL+","PLAY"])],
     th:tr(6),entryKeys:["CAPW"]},
+   {name:"Mouse",n:5,ok:true,entry:"tecla MOUSE na Conf (toggle). SAI desliga",
+    desc:"Mão direita move (H J K L) e rola (Y U I O). Mão esquerda clica: S meio, D esquerdo, F direito. Polegares também clicam. M = mouse, Sc = scroll.",
+    rows:[["SAI",T,T,T,T,T,"ScL","ScD","ScU","ScR",T,T],
+          [T,T,"MM","ML","MR",T,"M←","M↓","M↑","M→",T,T],
+          tr(12)],
+    th:[T,T,"ML","MR",T,T],entryKeys:["SAI"]},
    {name:"Tarefa 3",n:"?",ok:true,special:true},
    {name:"Geral",n:"G",ok:true,special:true,render:showGeral},
    {name:"Performance",n:"P",ok:true,special:true,render:showPerf},
@@ -541,10 +547,10 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
     c.appendChild(ul);panel.appendChild(c);
   }
   /* ===== Esta branch: config atual de claude/pensive-meitner-eryw41 ===== */
-  var MINE={n:"E",name:"Esta branch",badge:"5 camadas",note:"Lido de config/corne.keymap e corne.conf da branch claude/pensive-meitner-eryw41. Toque nos botões para trocar de camada.",items:[
+  var MINE={n:"E",name:"Esta branch",badge:"6 camadas",note:"Lido de config/corne.keymap e corne.conf da branch claude/pensive-meitner-eryw41. Toque nos botões para trocar de camada.",items:[
    {title:"Keymap desta branch",
-    desc:"5 camadas: Default, Lower, Raise (F-keys), Conf e Edit. A Conf abre segurando o polegar direito interno (SPC·Conf).",
-    layers:L.slice(0,5).map(function(l){return lay(l.name,l.rows,l.th,{entry:l.entryKeys,mods:l.modKeys})}),
+    desc:"6 camadas: Default, Lower, Raise (F-keys), Conf, Edit e Mouse. A Conf abre segurando o polegar direito interno (SPC·Conf).",
+    layers:L.slice(0,6).map(function(l){return lay(l.name,l.rows,l.th,{entry:l.entryKeys,mods:l.modKeys})}),
     ganha:"Conf acessível, controle de saída USB/BLE e Bluetooth mais estável.",
     perde:"Home-row mods pedem ajuste de tempo. Utils foi removida; F-keys só atrás da Lower.",
     bind:[
@@ -562,7 +568,8 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
      "build.yaml: corne_left, corne_right e settings_reset.",
      "west.yml e workflow: ZMK fixado em v0.3.0.",
      "Keymap: Conf com &lt Conf SPACE e teclas OUT_USB, OUT_BLE e OUT_TOG.",
-     "Caps Word na Edit (CAPW) e display-name em todas as camadas: o nice!view mostra a camada ativa."
+     "Caps Word na Edit (CAPW) e display-name em todas as camadas: o nice!view mostra a camada ativa.",
+     "Mouse: tecla MOUSE na Conf liga a camada (CONFIG_ZMK_POINTING=y). SAI desliga."
     ].forEach(function(t){var li=document.createElement("li");li.textContent=t;ul.appendChild(li)});
     c.appendChild(ul);panel.appendChild(c);
   }
@@ -663,7 +670,7 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
   var MSE_ENTRY=["M←","M↓","M↑","M→","ML","MM","MR","ScL","ScD","ScU","ScR","SAI"];
   var MC=L[3];
   var MC_TOG=gl("Conf",[MC.rows[0],MC.rows[1],["SHFT","USB","BLE","OUT","MOUSE",T,"_","+","{","}","|","~"]],MC.th,["MOUSE"],["USB","BLE","OUT"]);
-  var MOUSE={n:"M",name:"Mouse",badge:"2 propostas",note:"Camada Mouse ligada e desligada por toggle: tecla MOUSE na Conf liga, SAI (canto esquerdo de cima) desliga. M = mouse, Sc = scroll. Precisa de CONFIG_ZMK_POINTING=y. Funciona por Bluetooth no PC e no iPhone (o iPhone só aceita mouse se AssistiveTouch estiver ligado).",items:[
+  var MOUSE={n:"M",name:"Mouse",badge:"2 propostas",note:"Proposta A aplicada no keymap. Camada Mouse ligada e desligada por toggle: tecla MOUSE na Conf liga, SAI (canto esquerdo de cima) desliga. M = mouse, Sc = scroll. Precisa de CONFIG_ZMK_POINTING=y. Funciona por Bluetooth no PC e no iPhone (o iPhone só aceita mouse se AssistiveTouch estiver ligado).",items:[
    {title:"A · Mover com HJKL, clicar com a esquerda",rec:true,
     desc:"Mão direita move (H J K L) e rola (Y U I O). Mão esquerda clica: D esquerdo, F direito, S meio. Polegares também clicam.",
     layers:[gl("Mouse",[["SAI",T,T,T,T,T,"ScL","ScD","ScU","ScR",T,T],[T,T,"MM","ML","MR",T,"M←","M↓","M↑","M→",T,T],tr(12)],[T,T,"ML","MR",T,T],MSE_ENTRY),MC_TOG],
