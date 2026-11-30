@@ -170,7 +170,8 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
    {name:"Workflow dev",n:"W",ok:true,special:true,render:showWork},
    {name:"Branch base",n:"B",ok:true,special:true,render:showBase},
    {name:"Esta branch",n:"E",ok:true,special:true,render:showMine},
-   {name:"Buracos 1-4",n:"H",ok:true,special:true,render:showHoles}
+   {name:"Buracos 1-4",n:"H",ok:true,special:true,render:showHoles},
+   {name:"Lacunas 1-5",n:"L",ok:true,special:true,render:showGaps}
   ];
   var off=[14,14,4,0,4,8];
   function kcls(l,x,layer){
@@ -605,6 +606,52 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
      {h:"Lower, linha 3, lado direito",c:["&kp UNDER","&kp PLUS","&kp LBRC","&kp RBRC","&kp APOS","&kp DQT"]}]}
   ]};
   function showHoles(){renderTab(HOLES)}
+  /* ===== Lacunas 1 a 5: nav (DEL/HOME/END/PG), F1-F12, Raise/Utils, bootloader, mídia ===== */
+  var N_LOW=L[1], N_CONF=L[4], N_EDIT=L[5];
+  function gl(name,rows,th,entry,mods){return lay(name,rows,th,{entry:entry||[],mods:mods||[]})}
+  var NL_LOW=gl("Lower",N_LOW.rows,N_LOW.th.slice(0,5).concat(["Raise"]),["Raise"]);
+  var NL_CONF=gl("Conf",[N_CONF.rows[0],N_CONF.rows[1].slice(0,10).concat(["RST","BOOT"]),N_CONF.rows[2]],N_CONF.th,["RST","BOOT"],["USB","BLE","OUT"]);
+  var NAVR1=["HOME","PGDN","PGUP","END","DEL","BSPC"], ARR=["←","↓","↑","→",T,T], MED=["C←","C→","MUTE","VOL-","VOL+","PLAY"];
+  var MEDIA_ENTRY=["HOME","PGDN","PGUP","END","DEL","←","↓","↑","→","C←","C→","MUTE","VOL-","VOL+","PLAY","RST","BOOT"];
+  var FK1=[T,"F1","F2","F3","F4","F5","F6","F7","F8","F9","F10",T], FK2=[T,"F11","F12"].concat(tr(9));
+  var BOOTB=[{h:"Conf: sistema",c:["&sys_reset","&bootloader"]}];
+  var MIDB={h:"Mídia e navegação",c:["&kp HOME","&kp END","&kp PG_UP","&kp PG_DN","&kp DEL","&kp LC(LEFT)","&kp LC(RIGHT)","&kp C_MUTE","&kp C_VOL_DN","&kp C_VOL_UP","&kp C_PP"]};
+  var GAPS={n:"L",name:"Lacunas 1-5",note:"Corrige: 1) DEL, HOME, END, PGUP, PGDN  2) F1 a F12  3) Raise e Utils  4) bootloader  5) mídia. Em todas, RST e BOOT vão para a Conf, nas duas teclas do canto. Laranja = tecla nova.",items:[
+   {title:"A · Tudo na Raise, Utils removida",
+    desc:"Raise vira Nav + F-keys + mídia. Abre segurando Lower e tocando o polegar direito externo (no lugar do ALT direito).",
+    layers:[NL_LOW,
+            gl("Raise",[[T].concat(["F1","F2","F3","F4","F5"],NAVR1),[T,"F6","F7","F8","F9","F10"].concat(ARR),[T,"F11","F12",T,T,T].concat(MED)],tr(6),MEDIA_ENTRY.concat(["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12"])),
+            NL_CONF],
+    ganha:"Uma camada só para tudo. Utils some. Nada de combinação extra.",
+    perde:"ALT direito (AltGr) sai da Lower. Camada cheia: F-keys e mídia dividem espaço.",
+    bind:[
+     {h:"Lower, polegar direito externo",c:["&mo Raise"]},
+     {h:"Raise: F-keys",c:["&kp F1","&kp F2","&kp F12"]},MIDB].concat(BOOTB)},
+   {title:"B · Raise = Nav e mídia, Utils = F-keys",
+    desc:"Duas camadas por assunto. Raise abre pelo polegar direito externo da Lower. Utils abre segurando Lower e Raise juntas.",
+    layers:[NL_LOW,
+            gl("Raise",[tr(6).concat(NAVR1),tr(6).concat(ARR),tr(6).concat(MED)],tr(6),MEDIA_ENTRY),
+            gl("Utils",[FK1,FK2,tr(12)],tr(6),["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12"]),
+            NL_CONF],
+    ganha:"Cada camada tem um assunto. As duas camadas existentes ganham função.",
+    perde:"Utils pede segurar Lower e Raise ao mesmo tempo. ALT direito sai da Lower.",
+    bind:[
+     {h:"Lower, polegar direito externo",c:["&mo Raise"]},
+     {h:"Utils com Lower + Raise (Lower 1, Raise 2, Utils 3)",c:["conditional_layers { compatible = \"zmk,conditional-layers\"; tri_layer { if-layers = <1 2>; then-layer = <3>; }; };"]},
+     MIDB,{h:"Utils: F-keys",c:["&kp F1","&kp F2","&kp F12"]}].concat(BOOTB)},
+   {title:"C · Nav e mídia na camada Edit",rec:true,
+    desc:"A mão direita da Edit (segurar SPACE esquerdo) ganha navegação e mídia. A Raise vira só F1 a F12. Utils removida.",
+    layers:[gl("Edit",[N_EDIT.rows[0].slice(0,6).concat(["^Y","HOME","PGDN","PGUP","END","DEL"]),N_EDIT.rows[1].slice(0,6).concat(ARR),N_EDIT.rows[2].slice(0,6).concat(MED)],tr(6),MEDIA_ENTRY),
+            NL_LOW,
+            gl("Raise",[FK1,FK2,tr(12)],tr(6),["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12"]),
+            NL_CONF],
+    ganha:"Uma mão segura SPACE, a outra navega. Sem camada nova nem combinação extra.",
+    perde:"F-keys continuam atrás da Lower. ALT direito sai da Lower.",
+    bind:[
+     {h:"Edit: mão direita (posições novas)",c:["&kp HOME","&kp PG_DN","&kp PG_UP","&kp END","&kp DEL","&kp LEFT","&kp DOWN","&kp UP","&kp RIGHT","&kp LC(LEFT)","&kp LC(RIGHT)","&kp C_MUTE","&kp C_VOL_DN","&kp C_VOL_UP","&kp C_PP"]},
+     {h:"Raise: F-keys, acesso pela Lower",c:["&mo Raise","&kp F1","&kp F12"]}].concat(BOOTB)}
+  ]};
+  function showGaps(){renderTab(GAPS)}
   function show(i){
     var layer=L[i];
     Array.prototype.forEach.call(tabs.children,function(b,j){b.setAttribute("aria-selected",j===i)});
