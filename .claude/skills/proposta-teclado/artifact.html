@@ -103,8 +103,9 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
       <span class="arrow">soltar ──▶ volta ao Default</span>
     </div>
     <div class="flowrow" style="margin-top:10px">
-      <span class="node no">Raise</span><span class="node no">Utils</span>
-      <span class="arrow">nenhuma tecla ativa estas camadas</span>
+      <span class="node ok">Lower</span>
+      <span class="arrow">segurar &amp;mo Raise (polegar direito externo) ──▶</span>
+      <span class="node ok">Raise (F1 a F12)</span>
     </div>
     <div class="flowrow" style="margin-top:10px">
       <span class="node ok">Default</span>
@@ -112,12 +113,17 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
       <span class="node ok">Conf</span>
       <span class="arrow">soltar ──▶ volta ao Default · tocar = espaço</span>
     </div>
-    <p class="note">Tarefa 3 resolvida com a opção B. Raise e Utils seguem sem acesso (ver pendências).</p>
+    <div class="flowrow" style="margin-top:10px">
+      <span class="node ok">Default</span>
+      <span class="arrow">segurar SPACE esquerdo (&amp;lte Edit SPACE) ──▶</span>
+      <span class="node ok">Edit (CTRL+Z X C V, nav, mídia)</span>
+      <span class="arrow">soltar ──▶ volta ao Default · tocar = espaço</span>
+    </div>
+    <p class="note">5 camadas: Default, Lower, Raise, Conf e Edit. A Utils foi removida (proposta C).</p>
   </section>
   <section class="flow">
     <h2>Pendências no keymap</h2>
     <ul class="todo">
-      <li>Raise e Utils são cópias quase idênticas: definir função ou remover uma.</li>
       <li>Comentários ASCII da Lower não batem com os bindings.</li>
           </ul>
   </section>
@@ -146,23 +152,22 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
     rows:[["TAB","1","2","3","4","5","6","7","8","9","0","BSPC"],
           ["CTRL","'","\"","/","?",":"].concat(mid),
           ["SHFT","<",">",";","!","@"].concat(sh)],
-    th:["CTRL","ALT","GUI","RET","|","ALT"]},
-   {name:"Raise",n:2,ok:false,entry:"sem tecla de acesso",
-    desc:"Símbolos com shift (! @ # $ %) na linha de cima e pontuação na direita. Nenhuma tecla ativa esta camada hoje.",
-    rows:[raiseR1,raiseR2,raiseR3],th:raiseTh},
-   {name:"Utils",n:3,ok:false,entry:"sem tecla de acesso",
-    desc:"Cópia idêntica da Raise. Sem função própria e sem tecla de acesso.",
-    rows:[raiseR1,raiseR2,raiseR3],th:raiseTh},
-   {name:"Conf",n:4,ok:true,entry:"segurar o SPACE do polegar direito interno",
-    desc:"Controle Bluetooth: BTCLR apaga o pareamento do perfil ativo; BT1 a BT5 escolhem o aparelho. Setas na direita. Acesso: segurar o SPACE do polegar direito interno (&lt Conf SPACE).",
+    th:["CTRL","ALT","GUI","RET","|","Raise"],entryKeys:["Raise"]},
+   {name:"Raise",n:2,ok:true,entry:"segurar Lower e o polegar direito externo",
+    desc:"F1 a F12. Abre segurando a Lower e tocando o polegar direito externo (Raise).",
+    rows:[[T,"F1","F2","F3","F4","F5","F6","F7","F8","F9","F10",T],
+          [T,"F11","F12"].concat(tr(9)),
+          tr(12)],th:tr(6)},
+   {name:"Conf",n:3,ok:true,entry:"segurar o SPACE do polegar direito interno",
+    desc:"Controle Bluetooth: BTCLR apaga o pareamento do perfil ativo; BT1 a BT5 escolhem o aparelho. Setas na direita. RST reinicia a metade; BOOT abre o bootloader para gravar firmware. Acesso: segurar o SPACE do polegar direito interno (&lt Conf SPACE).",
     rows:[raiseR1,
-          ["BTCLR","BT1","BT2","BT3","BT4","BT5","←","↓","↑","→",T,T],
-          ["SHFT","USB","BLE","OUT",T,T,"_","+","{","}","|","~"]],th:raiseTh,modKeys:["USB","BLE","OUT"]},
-   {name:"Edit",n:5,ok:true,entry:"segurar o SPACE esquerdo (SPC·Edit)",
-    desc:"Atalhos CTRL na mesma posição da letra: Z desfaz, X corta, C copia, V cola. Também A seleciona tudo, S salva, F busca, Y refaz e B cola sem formatação. Tocar o SPACE ainda digita espaço.",
-    rows:[tr(6).concat(["^Y"],tr(5)),
-          [T,"^A","^S",T,"^F",T].concat(tr(6)),
-          [T,"^Z","^X","^C","^V","^⇧V"].concat(tr(6))],
+          ["BTCLR","BT1","BT2","BT3","BT4","BT5","←","↓","↑","→","RST","BOOT"],
+          ["SHFT","USB","BLE","OUT",T,T,"_","+","{","}","|","~"]],th:raiseTh,modKeys:["USB","BLE","OUT"],entryKeys:["RST","BOOT"]},
+   {name:"Edit",n:4,ok:true,entry:"segurar o SPACE esquerdo (SPC·Edit)",
+    desc:"Atalhos CTRL na mesma posição da letra: Z desfaz, X corta, C copia, V cola. Também A seleciona tudo, S salva, F busca, Y refaz e B cola sem formatação. Mão direita: HOME, PGDN, PGUP, END, DEL, setas, pular palavra e mídia. Tocar o SPACE ainda digita espaço.",
+    rows:[tr(6).concat(["^Y","HOME","PGDN","PGUP","END","DEL"]),
+          [T,"^A","^S",T,"^F",T].concat(["←","↓","↑","→",T,T]),
+          [T,"^Z","^X","^C","^V","^⇧V"].concat(["C←","C→","MUTE","VOL-","VOL+","PLAY"])],
     th:tr(6)},
    {name:"Tarefa 3",n:"?",ok:true,special:true},
    {name:"Geral",n:"G",ok:true,special:true,render:showGeral},
@@ -535,12 +540,12 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
     c.appendChild(ul);panel.appendChild(c);
   }
   /* ===== Esta branch: config atual de claude/pensive-meitner-eryw41 ===== */
-  var MINE={n:"E",name:"Esta branch",badge:"6 camadas",note:"Lido de config/corne.keymap e corne.conf da branch claude/pensive-meitner-eryw41. Toque nos botões para trocar de camada.",items:[
+  var MINE={n:"E",name:"Esta branch",badge:"5 camadas",note:"Lido de config/corne.keymap e corne.conf da branch claude/pensive-meitner-eryw41. Toque nos botões para trocar de camada.",items:[
    {title:"Keymap desta branch",
-    desc:"6 camadas: Default, Lower, Raise, Utils, Conf e Edit. A Conf abre segurando o polegar direito interno (SPC·Conf). Raise e Utils seguem sem acesso.",
-    layers:L.slice(0,6).map(function(l){return lay(l.name,l.rows,l.th,{entry:l.entryKeys,mods:l.modKeys})}),
+    desc:"5 camadas: Default, Lower, Raise (F-keys), Conf e Edit. A Conf abre segurando o polegar direito interno (SPC·Conf).",
+    layers:L.slice(0,5).map(function(l){return lay(l.name,l.rows,l.th,{entry:l.entryKeys,mods:l.modKeys})}),
     ganha:"Conf acessível, controle de saída USB/BLE e Bluetooth mais estável.",
-    perde:"Home-row mods pedem ajuste de tempo. Raise e Utils iguais e sem tecla de acesso.",
+    perde:"Home-row mods pedem ajuste de tempo. Utils foi removida; F-keys só atrás da Lower.",
     bind:[
      {h:"Acesso",c:["&mo Lower","&lt Conf SPACE"]},
      {h:"Conf: Bluetooth",c:["&bt BT_CLR","&bt BT_SEL 0","&bt BT_SEL 4"]},
@@ -607,7 +612,7 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
   ]};
   function showHoles(){renderTab(HOLES)}
   /* ===== Lacunas 1 a 5: nav (DEL/HOME/END/PG), F1-F12, Raise/Utils, bootloader, mídia ===== */
-  var N_LOW=L[1], N_CONF=L[4], N_EDIT=L[5];
+  var N_LOW=L[1], N_CONF=L[3], N_EDIT=L[4];
   function gl(name,rows,th,entry,mods){return lay(name,rows,th,{entry:entry||[],mods:mods||[]})}
   var NL_LOW=gl("Lower",N_LOW.rows,N_LOW.th.slice(0,5).concat(["Raise"]),["Raise"]);
   var NL_CONF=gl("Conf",[N_CONF.rows[0],N_CONF.rows[1].slice(0,10).concat(["RST","BOOT"]),N_CONF.rows[2]],N_CONF.th,["RST","BOOT"],["USB","BLE","OUT"]);
@@ -616,7 +621,7 @@ h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
   var FK1=[T,"F1","F2","F3","F4","F5","F6","F7","F8","F9","F10",T], FK2=[T,"F11","F12"].concat(tr(9));
   var BOOTB=[{h:"Conf: sistema",c:["&sys_reset","&bootloader"]}];
   var MIDB={h:"Mídia e navegação",c:["&kp HOME","&kp END","&kp PG_UP","&kp PG_DN","&kp DEL","&kp LC(LEFT)","&kp LC(RIGHT)","&kp C_MUTE","&kp C_VOL_DN","&kp C_VOL_UP","&kp C_PP"]};
-  var GAPS={n:"L",name:"Lacunas 1-5",note:"Corrige: 1) DEL, HOME, END, PGUP, PGDN  2) F1 a F12  3) Raise e Utils  4) bootloader  5) mídia. Em todas, RST e BOOT vão para a Conf, nas duas teclas do canto. Laranja = tecla nova.",items:[
+  var GAPS={n:"L",name:"Lacunas 1-5",note:"Proposta C aplicada no keymap (f37496f). Corrige: 1) DEL, HOME, END, PGUP, PGDN  2) F1 a F12  3) Raise e Utils  4) bootloader  5) mídia. Em todas, RST e BOOT vão para a Conf, nas duas teclas do canto. Laranja = tecla nova.",items:[
    {title:"A · Tudo na Raise, Utils removida",
     desc:"Raise vira Nav + F-keys + mídia. Abre segurando Lower e tocando o polegar direito externo (no lugar do ALT direito).",
     layers:[NL_LOW,
