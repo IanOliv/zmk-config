@@ -43,6 +43,7 @@
                 compatible = "zmk,keymap";
 
                 default_layer {
+                        display-name = "base";
 // -----------------------------------------------------------------------------------------
 // |  TAB |  Q  |  W  |  E  |  R  |  T  |   |  Y  |  U   |  I  |  O  |  P  | BSPC |
 // | TAB  | A·W | S·A | D·C | F·S |  G  |   |  H  | J·S | K·C | L·A | ;·W | RET  |
@@ -56,6 +57,7 @@
                         >;
                 };
                 lower_layer {
+                        display-name = "lower";
 // -----------------------------------------------------------------------------------------
 // |  TAB |  1  |  2  |  3  |  4  |  5  |   |  6  |  7  |  8  |  9  |  0  | BSPC |
 // | CTRL |  '  |  "  |  /  |  ?  |  :  |   |  -  |  =  |  [  |  ]  |  \  |  `   |
@@ -70,6 +72,7 @@
                 };
 
                 raise_layer {
+                        display-name = "raise";
 // -----------------------------------------------------------------------------------------
 // F-keys. Abre segurando Lower + polegar direito externo.
 // |     | F1  | F2  | F3  | F4  | F5  |   | F6  | F7  | F8  | F9  | F10 |      |
@@ -84,6 +87,7 @@
                 };
 
                 conf {
+                        display-name = "conf";
 // -----------------------------------------------------------------------------------------
 // |  TAB |  !  |  @  |  #  |  $  |  %  |   |  ^  |  &  |  *  |  (  |  )  | BSPC |
 // | CTRL |     |     |     |     |     |   |  -  |  =  |  [  |  ]  |  \  |  `   |
@@ -98,14 +102,15 @@
                 };                
 
                 edit_layer {
+                        display-name = "edit";
 // -----------------------------------------------------------------------------------------
 // Segure o SPACE esquerdo. As teclas ficam na mesma posicao da letra: Z X C V = desfazer, cortar, copiar, colar.
 // |     |     |     |     |     |     |   | ^Y  | HOME| PGDN| PGUP| END | DEL  |
-// |     | ^A  | ^S  |     | ^F  |     |   |  <- |  v  |  ^  |  -> |     |      |
+// |     | ^A  | ^S  |CAPW | ^F  |     |   |  <- |  v  |  ^  |  -> |     |      |
 // |     | ^Z  | ^X  | ^C  | ^V  | ^S-V |   | C<- | C-> | MUTE| VOL-| VOL+| PLAY |
                         bindings = <
    &trans &trans     &trans     &trans     &trans     &trans          &kp LC(Y) &kp HOME &kp PG_DN &kp PG_UP &kp END &kp DEL
-   &trans &kp LC(A)  &kp LC(S)  &trans     &kp LC(F)  &trans          &kp LEFT  &kp DOWN &kp UP &kp RIGHT &trans &trans
+   &trans &kp LC(A)  &kp LC(S)  &caps_word &kp LC(F)  &trans          &kp LEFT  &kp DOWN &kp UP &kp RIGHT &trans &trans
    &trans &kp LC(Z)  &kp LC(X)  &kp LC(C)  &kp LC(V)  &kp LC(LS(V))  &kp LC(LEFT) &kp LC(RIGHT) &kp C_MUTE &kp C_VOL_DN &kp C_VOL_UP &kp C_PP
                 &trans &trans &trans                                  &trans &trans &trans
                         >;
