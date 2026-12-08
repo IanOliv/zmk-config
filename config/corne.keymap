@@ -48,12 +48,12 @@
                         display-name = "base";
 // -----------------------------------------------------------------------------------------
 // |  TAB |  Q  |  W  |  E  |  R  |  T  |   |  Y  |  U   |  I  |  O  |  P  | BSPC |
-// | TAB  | A·W | S·A | D·C | F·S |  G  |   |  H  | J·S | K·C | L·A | ;·W | RET  |
+// | TAB  |  A  |  S  |  D  |  F  |  G  |   |  H  |  J  |  K  |  L  |  ;  | RET  |
 // | SHFT |  Z  |  X  |  C  |  V  |  B  |   |  N  |  M  |  ,  |  .  | LWR |  /   |
 //                    | <-  | ->  | SPC·EDIT |   | SPC·CONF | DWN | UP |
                         bindings = <
    &kp ESC   &kp Q &kp W &kp E &kp R &kp T      &kp Y &kp U  &kp I     &kp O   &kp P     &kp BSPC
-   &kp TAB   &hm LGUI A &hm LALT S &hm LCTRL D &hm LSHFT F &kp G      &kp H &hm RSHFT J  &hm RCTRL K     &hm RALT L   &hm RGUI SEMI  &kp RET 
+   &kp TAB   &kp A &kp S &kp D &kp F &kp G      &kp H &kp J  &kp K     &kp L   &kp SEMI  &kp RET
    &kp LSHFT &kp Z &kp X &kp C &kp V &kp B      &kp N &kp M  &kp COMMA &kp DOT &mo Lower &kp FSLH
                 &kp LEFT &kp RIGHT &lte Edit SPACE    &lt Conf SPACE &kp DOWN &kp UP
                         >;
